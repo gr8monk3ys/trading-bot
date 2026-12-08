@@ -138,6 +138,8 @@ secrets.yaml
 :memory:/
 
 # Claude Code local state and AI-session plans
-.claude/
+.claude/*
+!.claude/settings.json
 docs/superpowers/
 .remember/
+CLAUDE.local.md
