@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fast gate that Claude Code runs before a session can finish: `make check`
+# (ruff, black --check, the strict-warning unit tests), the gates CI enforces.
+# Unit tests only: no broker or market-data calls. The full check before a PR
+# is the same `make check`; CI also runs a coverage pass and a non-blocking mypy.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+uv sync --frozen --group dev --group test
+make check
