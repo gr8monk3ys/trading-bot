@@ -610,13 +610,30 @@ class TestAsyncWrappers:
 class TestEdgeCases:
     """Test edge cases and error handling."""
 
-    async def test_sell_more_than_owned(self, broker_with_data):
-        """Test selling more than owned removes entire position."""
+    async def test_sell_more_than_owned_is_rejected(self, broker_with_data):
+        """Over-selling a long is rejected: no proceeds for shares that were never held."""
         await broker_with_data.place_order("AAPL", 10, "buy")
-        await broker_with_data.place_order("AAPL", 15, "sell")  # Sell more than owned
+        balance = broker_with_data.balance
 
-        # Position should be removed
+        order = await broker_with_data.place_order("AAPL", 15, "sell")
+
+        assert order["status"] == "rejected"
+        assert order["rejection_reason"] == "insufficient_qty"
+        assert broker_with_data.balance == balance
+        assert (await broker_with_data.get_position("AAPL")).qty == 10
+
+    async def test_buy_beyond_cash_is_rejected(self, broker_with_data):
+        """The ledger never lets cash go negative: an unaffordable buy is rejected."""
+        price = broker_with_data.get_price("AAPL", broker_with_data.current_date)
+        too_many = int(broker_with_data.balance / price) + 1
+
+        order = await broker_with_data.place_order("AAPL", too_many, "buy")
+
+        assert order["status"] == "rejected"
+        assert order["rejection_reason"] == "insufficient_buying_power"
+        assert broker_with_data.balance == 10000
         assert await broker_with_data.get_position("AAPL") is None
+        assert broker_with_data.get_trades() == []
 
     async def test_zero_quantity_order(self, broker_with_data):
         """Test placing order with zero quantity."""
@@ -688,13 +705,12 @@ class TestRealisticScenarios:
         """Test a complete buy-sell round trip."""
         initial_balance = broker_with_data.get_balance()
 
-        # Buy
-        buy_order = await broker_with_data.place_order("AAPL", 100, "buy")
-        buy_order["filled_avg_price"]
+        # Buy (50 shares fit in the 10k cash; 100 would need margin the ledger refuses)
+        buy_order = await broker_with_data.place_order("AAPL", 50, "buy")
+        assert buy_order["status"] == "filled"
 
         # Sell
-        sell_order = await broker_with_data.place_order("AAPL", 100, "sell")
-        sell_order["filled_avg_price"]
+        await broker_with_data.place_order("AAPL", 50, "sell")
 
         final_balance = broker_with_data.get_balance()
 
@@ -715,11 +731,11 @@ class TestRealisticScenarios:
 
     async def test_partial_sell(self, broker_with_data):
         """Test selling partial position."""
-        await broker_with_data.place_order("AAPL", 100, "buy")
-        await broker_with_data.place_order("AAPL", 30, "sell")
+        await broker_with_data.place_order("AAPL", 50, "buy")
+        await broker_with_data.place_order("AAPL", 15, "sell")
 
         position = await broker_with_data.get_position("AAPL")
-        assert position.qty == 70
+        assert position.qty == 35
 
 
 if __name__ == "__main__":
