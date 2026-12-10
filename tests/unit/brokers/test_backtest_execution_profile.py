@@ -42,8 +42,8 @@ async def test_stressed_profile_has_higher_slippage_than_idealistic():
     data = _price_data()
     check_date = data.index[-1]
 
-    ideal = BacktestBroker(random_seed=7)
-    stressed = BacktestBroker(random_seed=7)
+    ideal = BacktestBroker(initial_balance=100_000, random_seed=7)
+    stressed = BacktestBroker(initial_balance=100_000, random_seed=7)
     ideal.set_execution_profile(
         ExecutionProfile(
             name="idealistic_custom",
