@@ -69,6 +69,7 @@ class BacktestRunnerMixin:
         artifacts_dir: str = "results/runs",
         dividends: Dict[str, pd.Series] | None = None,
         fixed_cost_bps: float | None = None,
+        random_seed: int = 42,
     ) -> Dict[str, Any]:
         """
         Run a comprehensive backtest for a strategy.
@@ -90,6 +91,8 @@ class BacktestRunnerMixin:
             fixed_cost_bps: Flat cost per market fill, in basis points against the
                 trader. Default None keeps the broker's dynamic spread + impact
                 model. The result's ``mean_fill_cost_bps`` reports what was charged.
+            random_seed: Seed for the fill simulator (partial fills, rejects,
+                latency), recorded in ``run_metadata`` so a run can be repeated.
 
         Returns:
             Dictionary with backtest results including equity_curve and trades
@@ -108,6 +111,7 @@ class BacktestRunnerMixin:
             execution_profile=execution_profile,
             run_id=run_id,
             fixed_cost_bps=fixed_cost_bps,
+            random_seed=random_seed,
         )
 
         # Use existing broker for data if available, otherwise create one
@@ -398,6 +402,7 @@ class BacktestRunnerMixin:
                 "decision_events": decision_event_count,
                 "decision_errors": decision_error_count,
                 "execution_profile": execution_profile,
+                "random_seed": random_seed,
             },
             "data_quality": {
                 "reports": data_quality_reports,
