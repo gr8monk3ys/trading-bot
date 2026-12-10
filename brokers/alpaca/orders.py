@@ -12,6 +12,7 @@ Contains:
 
 import asyncio
 import logging
+import uuid
 from typing import Any, Dict, Optional
 
 import numpy as np
@@ -176,7 +177,36 @@ class AlpacaOrdersMixin:
     # ORDER SUBMISSION
     # =========================================================================
 
-    @retry_with_backoff(max_retries=3, initial_delay=1, max_delay=10)
+    async def _submit_once(self, order_request, operation_name: str):
+        """Send an order exactly once, tagged with a client_order_id.
+
+        Submission is not idempotent, so it is never retried. When the response
+        is lost (connection drop or timeout) the order may still have been
+        accepted: look it up by client_order_id and return it if it landed.
+        """
+        if not getattr(order_request, "client_order_id", None):
+            order_request.client_order_id = str(uuid.uuid4())
+        try:
+            return await self._async_call_with_timeout(
+                self.trading_client.submit_order,
+                order_request,
+                timeout=self.ORDER_API_TIMEOUT,
+                operation_name=operation_name,
+            )
+        except OSError:  # ConnectionError and TimeoutError both subclass OSError
+            landed = await self.get_order_by_client_id(order_request.client_order_id)
+            if landed is not None:
+                logger.warning(
+                    f"{operation_name}: response lost but order {landed.id} was accepted "
+                    f"(client_order_id={order_request.client_order_id})"
+                )
+                return landed
+            logger.error(
+                f"{operation_name}: response lost and no order found for "
+                f"client_order_id={order_request.client_order_id}; not resubmitting"
+            )
+            raise
+
     async def submit_order(self, order):
         """Submit an order."""
         if self._gateway_required:
@@ -209,24 +239,19 @@ class AlpacaOrdersMixin:
                 raise ValueError(f"Unsupported order type: {order.get('type')}")
 
             # Submit the order with timeout protection (critical operation)
-            result = await self._async_call_with_timeout(
-                self.trading_client.submit_order,
-                order_request,
-                timeout=self.ORDER_API_TIMEOUT,
-                operation_name=f"submit_order({order['symbol']})",
-            )
+            result = await self._submit_once(order_request, f"submit_order({order['symbol']})")
             logger.info(f"Order submitted: {result.id} for {result.symbol} ({result.qty} shares)")
             return result
 
         except asyncio.TimeoutError:
             raise OrderError(
-                f"Order submission timed out for {order['symbol']} - check order status manually"
+                f"Order submission timed out for {order['symbol']} - check order status manually "
+                f"(client_order_id={getattr(order_request, 'client_order_id', None)})"
             ) from None
         except Exception as e:
             logger.error(f"Error submitting order: {e}", exc_info=DEBUG_MODE)
             raise
 
-    @retry_with_backoff(max_retries=3, initial_delay=1, max_delay=10)
     async def submit_order_advanced(self, order_request, check_impact: bool = True):
         """
         Submit an advanced order using OrderBuilder or direct request object.
@@ -294,11 +319,8 @@ class AlpacaOrdersMixin:
                     logger.debug(f"Could not calculate market impact: {e}")
 
             # Submit the order with timeout protection (critical operation)
-            result = await self._async_call_with_timeout(
-                self.trading_client.submit_order,
-                order_request,
-                timeout=self.ORDER_API_TIMEOUT,
-                operation_name=f"submit_order_advanced({order_request.symbol})",
+            result = await self._submit_once(
+                order_request, f"submit_order_advanced({order_request.symbol})"
             )
 
             # Build size info for logging (qty or notional)
@@ -327,13 +349,13 @@ class AlpacaOrdersMixin:
 
         except asyncio.TimeoutError:
             raise OrderError(
-                "Advanced order submission timed out - check order status manually"
+                "Advanced order submission timed out - check order status manually "
+                f"(client_order_id={getattr(order_request, 'client_order_id', None)})"
             ) from None
         except Exception as e:
             logger.error(f"Error submitting advanced order: {e}", exc_info=DEBUG_MODE)
             raise
 
-    @retry_with_backoff(max_retries=3, initial_delay=1, max_delay=10)
     async def _internal_submit_order(
         self, order_request, gateway_token: str, check_impact: bool = True
     ):
@@ -401,11 +423,8 @@ class AlpacaOrdersMixin:
                     logger.debug(f"Could not calculate market impact: {e}")
 
             # Submit the order with timeout protection
-            result = await self._async_call_with_timeout(
-                self.trading_client.submit_order,
-                order_request,
-                timeout=self.ORDER_API_TIMEOUT,
-                operation_name=f"_internal_submit_order({order_request.symbol})",
+            result = await self._submit_once(
+                order_request, f"_internal_submit_order({order_request.symbol})"
             )
 
             # Build size info for logging
@@ -448,7 +467,10 @@ class AlpacaOrdersMixin:
 
         except asyncio.TimeoutError:
             self._audit_order_rejected(order_request, "submission timed out")
-            raise OrderError("Order submission timed out - check order status manually") from None
+            raise OrderError(
+                "Order submission timed out - check order status manually "
+                f"(client_order_id={getattr(order_request, 'client_order_id', None)})"
+            ) from None
         except GatewayBypassError:
             raise  # Re-raise gateway errors
         except Exception as e:
