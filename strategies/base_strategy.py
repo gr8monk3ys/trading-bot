@@ -480,7 +480,7 @@ class BaseStrategy(ABC):
         if self.parameters["daily_exits"]:
             intents.extend(await self._exit_intents(symbol, when, view))
         intents.extend(
-            await self._daily_intents(symbol, self._signal_action(symbol), view, **daily)
+            await self._daily_intents(symbol, self._signal_action(symbol), view, when=when, **daily)
         )
         return intents
 
