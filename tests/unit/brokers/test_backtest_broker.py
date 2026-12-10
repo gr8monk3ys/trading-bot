@@ -172,28 +172,11 @@ class TestPriceDataManagement:
         assert len(prices) == 10
         assert "close" in prices.columns
 
-    def test_get_historical_prices_no_data(self, broker):
-        """Test getting historical prices generates dummy data."""
-        prices = broker.get_historical_prices("MSFT", days=20)
-        # Business days may be fewer than calendar days
-        assert len(prices) > 10
-        assert "MSFT" in broker.price_data
-        assert all(col in prices.columns for col in ["open", "high", "low", "close", "volume"])
-        # Verify high is always highest (filter out NaN)
-        valid_rows = prices.dropna()
-        assert (valid_rows["high"] >= valid_rows["open"]).all()
-        assert (valid_rows["high"] >= valid_rows["close"]).all()
-        # Verify low is always lowest
-        assert (valid_rows["low"] <= valid_rows["open"]).all()
-        assert (valid_rows["low"] <= valid_rows["close"]).all()
-
-    def test_get_historical_prices_with_end_date(self, broker):
-        """Test getting historical prices with custom end date."""
-        end_date = datetime(2024, 6, 1)
-        prices = broker.get_historical_prices("GOOGL", days=15, end_date=end_date)
-        # Business days may be fewer than calendar days
-        assert len(prices) > 5
-        assert "GOOGL" in broker.price_data
+    def test_get_historical_prices_unknown_symbol_raises(self, broker):
+        """An unknown symbol is an error, never fabricated random bars."""
+        with pytest.raises(ValueError, match="No price data for MSFT"):
+            broker.get_historical_prices("MSFT", days=20)
+        assert "MSFT" not in broker.price_data
 
 
 # =============================================================================
@@ -582,6 +565,20 @@ class TestAsyncWrappers:
         assert hasattr(bars[0], "low")
         assert hasattr(bars[0], "close")
         assert hasattr(bars[0], "volume")
+
+    async def test_get_bars_returns_the_whole_requested_range(self, broker):
+        """A runner asking for start..end gets every session, not the last 100."""
+        dates = pd.date_range(start="2020-01-01", periods=300, freq="B")
+        frame = pd.DataFrame(
+            {"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1.0}, index=dates
+        )
+        broker.set_price_data("SPY", frame)
+
+        bars = await broker.get_bars("SPY", start="2020-01-01", end="2021-12-31")
+        assert len(bars) == 300
+
+        bars = await broker.get_bars("SPY", start=dates[10], end=dates[19])
+        assert [b.timestamp for b in bars] == list(dates[10:20])
 
     @pytest.mark.asyncio
     async def test_get_bars_no_data(self, broker):
