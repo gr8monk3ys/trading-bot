@@ -15,7 +15,7 @@ public :class:`BacktestBroker` in :mod:`brokers.backtest`.
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -208,39 +208,10 @@ class BacktestBrokerCore:
 
         raise ValueError(f"No price data for {symbol} at {date}")
 
-    def get_historical_prices(self, symbol, days=30, end_date=None):
-        """Get historical price data for a symbol"""
+    def get_historical_prices(self, symbol, days=30):
+        """Last ``days`` bars of loaded price data for a symbol."""
         if symbol not in self.price_data:
-            # Create dummy data for testing
-            end = end_date or datetime.now()
-            start = end - timedelta(days=days)
-            dates = pd.date_range(start=start, end=end, freq="B")
-
-            # Generate random prices with upward trend
-            np.random.seed(42 + hash(symbol) % 100)  # Consistent but different for each symbol
-            price = 100 + np.random.rand() * 100  # Random start price between 100-200
-            daily_returns = np.random.normal(0.0005, 0.015, len(dates))  # Slight upward bias
-            prices = price * np.cumprod(1 + daily_returns)
-
-            # Create OHLC data
-            data = pd.DataFrame(
-                {
-                    "open": prices * (1 + np.random.normal(0, 0.005, len(dates))),
-                    "high": prices * (1 + np.random.uniform(0.001, 0.02, len(dates))),
-                    "low": prices * (1 - np.random.uniform(0.001, 0.02, len(dates))),
-                    "close": prices,
-                    "volume": np.random.randint(100000, 10000000, len(dates)),
-                },
-                index=dates,
-            )
-
-            # Ensure high is always the highest
-            data["high"] = data[["open", "close", "high"]].max(axis=1)
-            data["low"] = data[["open", "close", "low"]].min(axis=1)
-
-            self.price_data[symbol] = data
-            return data
-
+            raise ValueError(f"No price data for {symbol}")
         return self.price_data[symbol].tail(days)
 
     def _get_actual_daily_volume(self, symbol: str, date) -> float:
@@ -591,12 +562,27 @@ class BacktestBrokerCore:
 
         return MockQuote(price)
 
-    async def get_bars(self, symbol, start=None, end=None, timeframe="1Day", limit=100):
-        """Async wrapper for getting price bars (for strategy compatibility)."""
+    async def get_bars(self, symbol, start=None, end=None, timeframe="1Day", limit=None):
+        """Bars between ``start`` and ``end`` (inclusive), last ``limit`` of them if given."""
         if symbol not in self.price_data:
             return []
 
         df = self.price_data[symbol]
+
+        def bound(value):
+            # Strings slice by whole day; timestamps must match the index's tz-awareness.
+            if value is None or isinstance(value, str):
+                return value
+            ts = pd.Timestamp(value)
+            if df.index.tz is not None and ts.tzinfo is None:
+                return ts.tz_localize(df.index.tz)
+            if df.index.tz is None and ts.tzinfo is not None:
+                return ts.tz_convert(None)
+            return ts
+
+        df = df.loc[bound(start) : bound(end)]
+        if limit is not None:
+            df = df.tail(limit)
 
         class MockBar:
             def __init__(self, timestamp, o, h, low, c, v):
@@ -608,7 +594,7 @@ class BacktestBrokerCore:
                 self.volume = v
 
         bars = []
-        for idx, row in df.tail(limit).iterrows():
+        for idx, row in df.iterrows():
             bars.append(
                 MockBar(idx, row["open"], row["high"], row["low"], row["close"], row["volume"])
             )

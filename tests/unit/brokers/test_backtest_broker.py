@@ -172,28 +172,11 @@ class TestPriceDataManagement:
         assert len(prices) == 10
         assert "close" in prices.columns
 
-    def test_get_historical_prices_no_data(self, broker):
-        """Test getting historical prices generates dummy data."""
-        prices = broker.get_historical_prices("MSFT", days=20)
-        # Business days may be fewer than calendar days
-        assert len(prices) > 10
-        assert "MSFT" in broker.price_data
-        assert all(col in prices.columns for col in ["open", "high", "low", "close", "volume"])
-        # Verify high is always highest (filter out NaN)
-        valid_rows = prices.dropna()
-        assert (valid_rows["high"] >= valid_rows["open"]).all()
-        assert (valid_rows["high"] >= valid_rows["close"]).all()
-        # Verify low is always lowest
-        assert (valid_rows["low"] <= valid_rows["open"]).all()
-        assert (valid_rows["low"] <= valid_rows["close"]).all()
-
-    def test_get_historical_prices_with_end_date(self, broker):
-        """Test getting historical prices with custom end date."""
-        end_date = datetime(2024, 6, 1)
-        prices = broker.get_historical_prices("GOOGL", days=15, end_date=end_date)
-        # Business days may be fewer than calendar days
-        assert len(prices) > 5
-        assert "GOOGL" in broker.price_data
+    def test_get_historical_prices_unknown_symbol_raises(self, broker):
+        """An unknown symbol is an error, never fabricated random bars."""
+        with pytest.raises(ValueError, match="No price data for MSFT"):
+            broker.get_historical_prices("MSFT", days=20)
+        assert "MSFT" not in broker.price_data
 
 
 # =============================================================================
@@ -583,6 +566,20 @@ class TestAsyncWrappers:
         assert hasattr(bars[0], "close")
         assert hasattr(bars[0], "volume")
 
+    async def test_get_bars_returns_the_whole_requested_range(self, broker):
+        """A runner asking for start..end gets every session, not the last 100."""
+        dates = pd.date_range(start="2020-01-01", periods=300, freq="B")
+        frame = pd.DataFrame(
+            {"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1.0}, index=dates
+        )
+        broker.set_price_data("SPY", frame)
+
+        bars = await broker.get_bars("SPY", start="2020-01-01", end="2021-12-31")
+        assert len(bars) == 300
+
+        bars = await broker.get_bars("SPY", start=dates[10], end=dates[19])
+        assert [b.timestamp for b in bars] == list(dates[10:20])
+
     @pytest.mark.asyncio
     async def test_get_bars_no_data(self, broker):
         """Test get_bars returns empty list when no data."""
@@ -613,13 +610,30 @@ class TestAsyncWrappers:
 class TestEdgeCases:
     """Test edge cases and error handling."""
 
-    async def test_sell_more_than_owned(self, broker_with_data):
-        """Test selling more than owned removes entire position."""
+    async def test_sell_more_than_owned_is_rejected(self, broker_with_data):
+        """Over-selling a long is rejected: no proceeds for shares that were never held."""
         await broker_with_data.place_order("AAPL", 10, "buy")
-        await broker_with_data.place_order("AAPL", 15, "sell")  # Sell more than owned
+        balance = broker_with_data.balance
 
-        # Position should be removed
+        order = await broker_with_data.place_order("AAPL", 15, "sell")
+
+        assert order["status"] == "rejected"
+        assert order["rejection_reason"] == "insufficient_qty"
+        assert broker_with_data.balance == balance
+        assert (await broker_with_data.get_position("AAPL")).qty == 10
+
+    async def test_buy_beyond_cash_is_rejected(self, broker_with_data):
+        """The ledger never lets cash go negative: an unaffordable buy is rejected."""
+        price = broker_with_data.get_price("AAPL", broker_with_data.current_date)
+        too_many = int(broker_with_data.balance / price) + 1
+
+        order = await broker_with_data.place_order("AAPL", too_many, "buy")
+
+        assert order["status"] == "rejected"
+        assert order["rejection_reason"] == "insufficient_buying_power"
+        assert broker_with_data.balance == 10000
         assert await broker_with_data.get_position("AAPL") is None
+        assert broker_with_data.get_trades() == []
 
     async def test_zero_quantity_order(self, broker_with_data):
         """Test placing order with zero quantity."""
@@ -691,13 +705,12 @@ class TestRealisticScenarios:
         """Test a complete buy-sell round trip."""
         initial_balance = broker_with_data.get_balance()
 
-        # Buy
-        buy_order = await broker_with_data.place_order("AAPL", 100, "buy")
-        buy_order["filled_avg_price"]
+        # Buy (50 shares fit in the 10k cash; 100 would need margin the ledger refuses)
+        buy_order = await broker_with_data.place_order("AAPL", 50, "buy")
+        assert buy_order["status"] == "filled"
 
         # Sell
-        sell_order = await broker_with_data.place_order("AAPL", 100, "sell")
-        sell_order["filled_avg_price"]
+        await broker_with_data.place_order("AAPL", 50, "sell")
 
         final_balance = broker_with_data.get_balance()
 
@@ -718,11 +731,11 @@ class TestRealisticScenarios:
 
     async def test_partial_sell(self, broker_with_data):
         """Test selling partial position."""
-        await broker_with_data.place_order("AAPL", 100, "buy")
-        await broker_with_data.place_order("AAPL", 30, "sell")
+        await broker_with_data.place_order("AAPL", 50, "buy")
+        await broker_with_data.place_order("AAPL", 15, "sell")
 
         position = await broker_with_data.get_position("AAPL")
-        assert position.qty == 70
+        assert position.qty == 35
 
 
 if __name__ == "__main__":
