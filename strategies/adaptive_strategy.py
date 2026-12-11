@@ -8,12 +8,13 @@ Automatically switches between strategies based on detected market regime:
 - SIDEWAYS market (ranging)    -> Mean Reversion Strategy
 - VOLATILE market (high VIX)   -> Reduced exposure across all strategies
 
-Status: UNVALIDATED. This coordinator has never been backtested, and neither
-has its sideways arm (MeanReversionStrategy). It cannot be backtested by the
-current engine either, because all of its routing lives in `on_bar` and the
-engine never calls it. A previous version of this docstring claimed regime
-matching "improves returns by 10-15% annually"; nothing in this repository
-supports that number, so it has been removed rather than cited.
+Status: UNVALIDATED. No committed backtest covers this coordinator. Under the
+backtest engine it does trade (tests/unit/engine/test_production_strategies_backtest.py),
+but the regime is only re-detected in live mode (see prepare()), so a backtest
+trades the default momentum arm and never switches. A previous version of
+this docstring claimed regime matching "improves returns by 10-15% annually";
+nothing in this repository supports that number, so it has been removed
+rather than cited.
 
 Arms never subscribe to bars; the LiveSession that drives this coordinator does.
 
