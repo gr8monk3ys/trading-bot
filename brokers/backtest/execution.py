@@ -176,7 +176,7 @@ class BacktestBrokerExecutionMixin:
         # Get base price (mid price)
         base_price = price if price else self.get_price(symbol, current_date)
 
-        if self._rng.random() < self.execution_profile.reject_probability:
+        def reject(reason):
             order = {
                 "id": len(self.orders) + 1,
                 "run_id": self.run_id,
@@ -193,16 +193,28 @@ class BacktestBrokerExecutionMixin:
                 "slippage_bps": 0.0,
                 "latency_ms": latency_ms,
                 "execution_profile": self.execution_profile.name,
-                "rejection_reason": "simulated_liquidity_reject",
+                "rejection_reason": reason,
             }
             self.orders.append(order)
             return order
+
+        if self._rng.random() < self.execution_profile.reject_probability:
+            return reject("simulated_liquidity_reject")
+
+        # Selling more than a long holds would credit proceeds for unheld shares.
+        held = self.positions.get(symbol, {}).get("quantity", 0)
+        if side != "buy" and 0 < held < quantity:
+            return reject("insufficient_qty")
 
         # Apply slippage to get realistic execution price
         execution_price = self._calculate_slippage(symbol, quantity, side, base_price, order_type)
 
         # Simulate partial fills for large orders
         filled_quantity = self._simulate_partial_fill(quantity, symbol)
+
+        # The ledger has no margin: a buy (after slippage) must fit in cash.
+        if side == "buy" and filled_quantity * execution_price > self.balance:
+            return reject("insufficient_buying_power")
 
         order = {
             "id": len(self.orders) + 1,
