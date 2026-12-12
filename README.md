@@ -6,6 +6,8 @@ An Alpaca paper-trading bot in async Python, built to answer one question: can a
 
 **Do not deploy real capital.** Paper only.
 
+Made by [Lorenzo Scaturchio](https://lscaturchio.xyz).
+
 ## The result
 
 | 2020–2024, SPY/QQQ/IWM/EFA universe | Total return | Sharpe | Trades |
