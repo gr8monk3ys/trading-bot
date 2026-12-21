@@ -38,6 +38,15 @@ def test_wilder_rsi_extremes():
     assert 0 < wilder_rsi(pd.Series([10.0, 11.0, 10.5, 10.2]), 2) < 50
 
 
+@pytest.mark.parametrize("period", [2, 14])
+def test_wilder_rsi_matches_the_pandas_ewm_definition(period):
+    closes = pd.Series(100 + np.cumsum(np.random.default_rng(3).normal(0, 1, 260)))
+    delta = closes.diff().dropna()
+    up = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean().iloc[-1]
+    down = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean().iloc[-1]
+    assert wilder_rsi(closes, period) == pytest.approx(100 - 100 / (1 + up / down), rel=1e-12)
+
+
 async def test_sharp_dip_in_uptrend_enters_with_a_slot():
     s = _strategy()
     await s.prepare(WHEN, {"AAA": _hist([97.0, 94.0, 91.0])})
