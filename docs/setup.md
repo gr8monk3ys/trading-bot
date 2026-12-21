@@ -46,7 +46,8 @@ uv run python main.py backtest --strategy MomentumStrategyBacktest \
     --symbols SPY,QQQ --start-date 2024-01-01 --end-date 2024-12-31
 uv run python main.py live                    # paper trading, MomentumStrategy
 uv run python main.py live --strategy adaptive --regime-only   # inspect regime, no orders
-uv run python main.py optimize --strategy MomentumStrategy --start-date 2024-01-01 --end-date 2024-06-30
+make core                                     # once: the fast loop for optimize, needs cargo (rustup.rs)
+uv run python main.py optimize --strategy SwingRSI --cost-bps 50   # 3,300 settings, 2008-2019
 uv run python scripts/run_etf_baseline.py     # regenerate the canonical 2020-2024 sweep
 ```
 

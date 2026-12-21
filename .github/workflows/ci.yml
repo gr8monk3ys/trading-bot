@@ -57,6 +57,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --group dev --group test
 
+      - name: Build the backtest core
+        run: |
+          cargo fmt --check --manifest-path rust/Cargo.toml
+          cargo clippy --release --locked --manifest-path rust/Cargo.toml -- -D warnings
+          make core
+
       - name: Lint with ruff
         run: uv run ruff check .
 
