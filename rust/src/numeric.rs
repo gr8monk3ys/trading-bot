@@ -9,7 +9,7 @@ pub fn sum(x: &[f64]) -> f64 {
     if n <= 128 {
         let mut r: [f64; 8] = x[..8].try_into().unwrap();
         let whole = n - n % 8;
-        for block in x[8..whole].chunks_exact(8) {
+        for block in x[8..whole].chunks(8) {
             for (total, v) in r.iter_mut().zip(block) {
                 *total += v;
             }
