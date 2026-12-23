@@ -195,19 +195,25 @@ async def test_a_restart_keeps_and_later_closes_its_own_position(logs):
     assert not any(broker.qty.values())
 
 
-async def test_daily_loss_limit_flattens_and_stops_new_entries():
+async def test_daily_loss_limit_flattens_and_stops_new_entries(monkeypatch):
     broker = FakeAlpaca(*day_with_trade())
+
+    async def uncached(_):  # the breaker's 5-second cache runs on real time, this day does not
+        return await broker.get_account()
+
+    monkeypatch.setattr("utils.circuit_breaker.CircuitBreaker._get_account_cached", uncached)
     normal_sleep = broker.sleep
 
-    async def crash_after_ten(seconds):
+    async def crash_at_three(seconds):
         await normal_sleep(seconds)
-        if broker.slot() >= 6:
+        if broker.slot() >= 3:
+            assert broker.equity == 96_000 or any(broker.qty.values())
             broker.equity = 96_000.0
 
-    broker.sleep = crash_after_ten
+    broker.sleep = crash_at_three
     await run_day(broker, "opening_range")
     assert not any(broker.qty.values())
-    assert max(f[1] for f in broker.fills) <= 6
+    assert max(f[1] for f in broker.fills) == 3
 
 
 async def test_a_failed_bar_download_does_not_end_the_day():
@@ -225,8 +231,7 @@ async def test_stopping_the_program_closes_the_position():
 
     async def stop(seconds):
         await normal_sleep(seconds)
-        if broker.slot() == 10:
-            broker.sleep = normal_sleep
+        if broker.slot() == 3 and any(broker.qty.values()):
             raise KeyboardInterrupt
 
     with pytest.raises(KeyboardInterrupt):
@@ -241,11 +246,13 @@ def test_a_kill_signal_closes_the_position_first(monkeypatch):
 
     real_sleep = paper.asyncio.sleep
 
-    async def killed_at_ten(seconds):
+    async def killed_at_three(seconds):
         await normal_sleep(seconds)
-        if broker.slot() == 10 and broker.sleep is normal_sleep:
+        if broker.slot() == 3 and broker.sleep is normal_sleep:
+            assert any(broker.qty.values())
             broker.sleep = None
             os.kill(os.getpid(), signal.SIGTERM)
+            await real_sleep(1)  # cancelled here, as a real wait would be
         await real_sleep(0)
 
     submit = broker.submit_order_advanced
@@ -260,8 +267,8 @@ def test_a_kill_signal_closes_the_position_first(monkeypatch):
 
     session = paper.PaperDay
     monkeypatch.setattr("brokers.alpaca_broker.AlpacaBroker", lambda paper: broker)
-    monkeypatch.setattr(paper, "PaperDay", lambda b, r: session(b, r, sleep=killed_at_ten))
+    monkeypatch.setattr(paper, "PaperDay", lambda b, r: session(b, r, sleep=killed_at_three))
     broker.sleep = normal_sleep
     assert paper.main(["--rule", "opening_range"]) == 1
     assert broker.fills and not any(broker.qty.values())
-    assert broker.slot() <= 12
+    assert broker.slot() == 3
