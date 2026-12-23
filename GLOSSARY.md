@@ -93,6 +93,10 @@ _Avoid_: audit log (as a data source)
 The canonical 2020–2024 ETF backtest whose numbers the repo cites. Any refactor must reproduce it before its results can be trusted.
 _Avoid_: the backtest, the results
 
+**Sweep**:
+One strategy backtested at many settings on the same bars. It ranks settings; it does not test the winner. The "exposure sweep" is the baseline at several exposures, a different thing.
+_Avoid_: optimization (as evidence), tuning run
+
 **Verdict**:
 Whether a backtest's numbers are quotable: at least fifty trades, every symbol's data outcome loaded, no suspicious statistics. Computed in one place, rendered by every script.
 _Avoid_: significance gate, honesty check
