@@ -235,8 +235,11 @@ async def test_stopping_the_program_closes_the_position():
 
 
 def test_a_kill_signal_closes_the_position_first(monkeypatch):
+    """Two signals, because pkill reaches both `uv run` and the program it started."""
     broker = FakeAlpaca(*day_with_trade())
     normal_sleep = broker.sleep
+
+    real_sleep = paper.asyncio.sleep
 
     async def killed_at_ten(seconds):
         await normal_sleep(seconds)
@@ -245,7 +248,16 @@ def test_a_kill_signal_closes_the_position_first(monkeypatch):
             os.kill(os.getpid(), signal.SIGTERM)
         await real_sleep(0)
 
-    real_sleep = paper.asyncio.sleep
+    submit = broker.submit_order_advanced
+
+    async def second_signal_while_closing(request):
+        if broker.sleep is None:
+            os.kill(os.getpid(), signal.SIGTERM)
+            await real_sleep(0.01)
+        return await submit(request)
+
+    broker.submit_order_advanced = second_signal_while_closing
+
     session = paper.PaperDay
     monkeypatch.setattr("brokers.alpaca_broker.AlpacaBroker", lambda paper: broker)
     monkeypatch.setattr(paper, "PaperDay", lambda b, r: session(b, r, sleep=killed_at_ten))

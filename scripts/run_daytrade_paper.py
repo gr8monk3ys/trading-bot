@@ -251,8 +251,17 @@ def report() -> str:
 async def trade(rule: str, days: int) -> int:
     from brokers.alpaca_broker import AlpacaBroker
 
-    # Ctrl-C already cancels this task, which closes positions; make `kill` do the same.
-    asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
+    # Ctrl-C and `kill` both cancel this task, which closes positions on the way
+    # out. Only the first signal counts, so a second cannot interrupt the closing.
+    loop, task = asyncio.get_running_loop(), asyncio.current_task()
+
+    def stop() -> None:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, lambda: None)
+        task.cancel()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop)
     broker = AlpacaBroker(paper=True)
     for n in range(days):
         clock = await broker.get_clock()
