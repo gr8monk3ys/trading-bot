@@ -49,8 +49,7 @@ def api_credentials():
     """Get API credentials from environment."""
     api_key = os.getenv("ALPACA_API_KEY") or os.getenv("API_KEY")
     api_secret = os.getenv("ALPACA_SECRET_KEY") or os.getenv("API_SECRET")
-    paper = os.getenv("PAPER", "True").lower() == "true"
-    return {"api_key": api_key, "api_secret": api_secret, "paper": paper}
+    return {"api_key": api_key, "api_secret": api_secret, "paper": True}
 
 
 @pytest.fixture
@@ -62,8 +61,7 @@ def alpaca_broker():
     """
     from brokers.alpaca_broker import AlpacaBroker
 
-    paper = os.getenv("PAPER", "True").lower() == "true"
-    broker = AlpacaBroker(paper=paper)
+    broker = AlpacaBroker(paper=True)
     return broker
 
 

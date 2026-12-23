@@ -741,7 +741,7 @@ class TestConnectionErrors:
         """Should return None when position not found."""
         broker = broker_with_mocks
 
-        broker.trading_client.get_position.side_effect = Exception("Position not found")
+        broker.trading_client.get_open_position.side_effect = Exception("Position not found")
 
         with patch("asyncio.sleep", return_value=None):
             result = await broker.get_position("AAPL")
@@ -986,9 +986,6 @@ class TestBrokerInitialization:
         ):
             broker = AlpacaBroker(paper="true")
             assert broker.paper is True
-
-            broker2 = AlpacaBroker(paper="false")
-            assert broker2.paper is False
 
     def test_initializes_price_cache(self, mock_alpaca_creds):
         """Should initialize empty price cache."""

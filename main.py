@@ -3,7 +3,7 @@
 Alpaca Trading Bot - Main Entry Point
 
 Single canonical CLI with three subcommands:
-- live:     start live (paper-by-default) trading
+- live:     trade on the Alpaca paper account
 - backtest: run historical backtest
 - optimize: grid-search strategy parameters
 
@@ -322,29 +322,12 @@ async def run_backtest(args) -> None:
 
 
 async def run_live(args) -> None:
-    """Run live (or paper) trading mode."""
+    """Trade on the paper account."""
     strategy_manager = None
     audit_log: AuditLog | None = None
     broker: AlpacaBroker | None = None
     try:
-        paper = not args.real
-
-        if not paper:
-            print("=" * 60)
-            print("WARNING: LIVE TRADING WITH REAL MONEY")
-            print("=" * 60)
-            print("\nYou are about to start trading with REAL MONEY.")
-            print("This will execute actual trades on your Alpaca account.")
-            print("This bot has no proven edge and is not recommended for live capital.")
-            confirmation = input("\nType 'CONFIRM LIVE TRADING' to proceed: ")
-            if confirmation != "CONFIRM LIVE TRADING":
-                print("\nLive trading cancelled.")
-                return
-            logger.warning("LIVE TRADING MODE ACTIVATED - REAL MONEY AT RISK")
-        else:
-            logger.info("Paper trading mode - no real money at risk")
-
-        broker = AlpacaBroker(paper=paper)
+        broker = AlpacaBroker(paper=True)
 
         # --regime-only and --scan-only short-circuit before doing any heavy
         # setup. They are useful for inspecting the runtime without trading.
@@ -383,7 +366,7 @@ async def run_live(args) -> None:
                 "mode": "live",
                 "strategy": args.strategy,
                 "risk_profile": getattr(args, "risk_profile", "custom"),
-                "paper": paper,
+                "paper": True,
             },
         )
         if hasattr(broker, "set_audit_log"):
@@ -635,12 +618,12 @@ async def optimize_parameters(args) -> None:
 def _build_parser() -> argparse.ArgumentParser:
     """Build the subcommand-style argument parser."""
     parser = argparse.ArgumentParser(
-        description="Alpaca Trading Bot (paper-by-default; --real for real money).",
+        description="Alpaca Trading Bot (paper accounts only).",
     )
     subparsers = parser.add_subparsers(dest="mode", required=True, help="Operation mode")
 
     # --- live ---
-    p_live = subparsers.add_parser("live", help="Start live (or paper) trading")
+    p_live = subparsers.add_parser("live", help="Start trading on the paper account")
     p_live.add_argument(
         "--strategy",
         default="MomentumStrategy",
@@ -660,7 +643,6 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Comma-separated symbols. Omit to auto-scan via sector rotation.",
     )
-    p_live.add_argument("--real", action="store_true", help="Use real trading (NOT recommended)")
     p_live.add_argument("--force", action="store_true", help="Run even if market is closed")
     p_live.add_argument("--max-strategies", type=int, default=3)
     p_live.add_argument("--max-allocation", type=float, default=0.9)

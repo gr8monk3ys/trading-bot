@@ -24,19 +24,17 @@ def test_alpaca_connection():
     load_dotenv()
     api_key = os.getenv("ALPACA_API_KEY") or os.getenv("API_KEY")
     api_secret = os.getenv("ALPACA_SECRET_KEY") or os.getenv("API_SECRET")
-    paper = os.getenv("PAPER", "True").lower() == "true"
 
     if not api_key or not api_secret:
         pytest.skip("API credentials not found in environment")
 
-    logger.info("Testing Alpaca connection (credentials present, paper=%s)", paper)
+    logger.info("Testing Alpaca connection (credentials present, paper account)")
 
     # Initialize the trading client with explicit endpoint
     trading_client = TradingClient(
         api_key=api_key,
         secret_key=api_secret,
-        paper=paper,
-        url_override="https://paper-api.alpaca.markets" if paper else None,
+        paper=True,
     )
 
     # Get account information

@@ -33,31 +33,6 @@ services:
         max-file: "3"
 
 
-  # Trading bot - Live trading (DISABLED by default)
-  # Uncomment only after successful paper trading validation
-  # trading-bot-live:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   container_name: trading-bot-live
-  #   restart: unless-stopped
-  #   environment:
-  #     - ALPACA_API_KEY=${ALPACA_API_KEY_LIVE}
-  #     - ALPACA_SECRET_KEY=${ALPACA_SECRET_KEY_LIVE}
-  #     - PAPER=False
-  #     - LOG_LEVEL=INFO
-  #   env_file:
-  #     - .env.live
-  #   volumes:
-  #     - ./logs:/app/logs
-  #     - ./data:/app/data
-  #     - ./config.py:/app/config.py:ro
-  #   command: ["python", "main.py", "live", "--strategy", "MomentumStrategy"]
-  #   networks:
-  #     - trading-net
-  #   depends_on:
-  #     - trading-bot-paper
-
   # Backtest runner (on-demand)
   backtest:
     build:

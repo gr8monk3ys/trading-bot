@@ -233,17 +233,6 @@ class TestAlpacaBrokerInit:
     @patch("brokers.alpaca_broker.StockDataStream")
     @patch("brokers.alpaca_broker.StockHistoricalDataClient")
     @patch("brokers.alpaca_broker.TradingClient")
-    def test_init_with_paper_false(self, mock_trading, mock_data, mock_stream):
-        """Should initialize with paper=False."""
-        from brokers.alpaca_broker import AlpacaBroker
-
-        broker = AlpacaBroker(paper=False)
-
-        assert broker.paper is False
-
-    @patch("brokers.alpaca_broker.StockDataStream")
-    @patch("brokers.alpaca_broker.StockHistoricalDataClient")
-    @patch("brokers.alpaca_broker.TradingClient")
     def test_init_with_paper_string_true(self, mock_trading, mock_data, mock_stream):
         """Should handle paper='true' string."""
         from brokers.alpaca_broker import AlpacaBroker
@@ -251,17 +240,6 @@ class TestAlpacaBrokerInit:
         broker = AlpacaBroker(paper="true")
 
         assert broker.paper is True
-
-    @patch("brokers.alpaca_broker.StockDataStream")
-    @patch("brokers.alpaca_broker.StockHistoricalDataClient")
-    @patch("brokers.alpaca_broker.TradingClient")
-    def test_init_with_paper_string_false(self, mock_trading, mock_data, mock_stream):
-        """Should handle paper='false' string."""
-        from brokers.alpaca_broker import AlpacaBroker
-
-        broker = AlpacaBroker(paper="false")
-
-        assert broker.paper is False
 
     @patch("brokers.alpaca_broker.StockDataStream")
     @patch("brokers.alpaca_broker.StockHistoricalDataClient")
@@ -598,13 +576,13 @@ class TestPositionMethods:
         mock_position = Mock()
         mock_position.symbol = "AAPL"
         mock_position.qty = "100"
-        mock_trading.return_value.get_position.return_value = mock_position
+        mock_trading.return_value.get_open_position.return_value = mock_position
 
         broker = AlpacaBroker(paper=True)
         position = await broker.get_position("AAPL")
 
         assert position.symbol == "AAPL"
-        mock_trading.return_value.get_position.assert_called_with("AAPL")
+        mock_trading.return_value.get_open_position.assert_called_with("AAPL")
 
     @pytest.mark.asyncio
     @patch("brokers.alpaca_broker.StockDataStream")
@@ -616,7 +594,7 @@ class TestPositionMethods:
         """Should return None when position not found."""
         from brokers.alpaca_broker import AlpacaBroker
 
-        mock_trading.return_value.get_position.side_effect = Exception("Position not found")
+        mock_trading.return_value.get_open_position.side_effect = Exception("Position not found")
 
         broker = AlpacaBroker(paper=True)
         position = await broker.get_position("AAPL")
@@ -635,7 +613,7 @@ class TestPositionMethods:
         position = await broker.get_position("")
 
         assert position is None
-        mock_trading.return_value.get_position.assert_not_called()
+        mock_trading.return_value.get_open_position.assert_not_called()
 
     @pytest.mark.asyncio
     @patch("brokers.alpaca_broker.StockDataStream")
