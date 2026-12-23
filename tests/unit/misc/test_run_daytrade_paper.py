@@ -4,6 +4,8 @@ The point of the runner is that it trades what the backtest traded, so the
 main test runs both on the same bars and compares every fill.
 """
 
+import os
+import signal
 from datetime import timedelta
 from types import SimpleNamespace as NS
 
@@ -230,3 +232,24 @@ async def test_stopping_the_program_closes_the_position():
     with pytest.raises(KeyboardInterrupt):
         await paper.PaperDay(broker, "opening_range", sleep=stop).run()
     assert broker.fills and not any(broker.qty.values())
+
+
+def test_a_kill_signal_closes_the_position_first(monkeypatch):
+    broker = FakeAlpaca(*day_with_trade())
+    normal_sleep = broker.sleep
+
+    async def killed_at_ten(seconds):
+        await normal_sleep(seconds)
+        if broker.slot() == 10 and broker.sleep is normal_sleep:
+            broker.sleep = None
+            os.kill(os.getpid(), signal.SIGTERM)
+        await real_sleep(0)
+
+    real_sleep = paper.asyncio.sleep
+    session = paper.PaperDay
+    monkeypatch.setattr("brokers.alpaca_broker.AlpacaBroker", lambda paper: broker)
+    monkeypatch.setattr(paper, "PaperDay", lambda b, r: session(b, r, sleep=killed_at_ten))
+    broker.sleep = normal_sleep
+    assert paper.main(["--rule", "opening_range"]) == 1
+    assert broker.fills and not any(broker.qty.values())
+    assert broker.slot() <= 12

@@ -21,6 +21,7 @@ import argparse
 import asyncio
 import csv
 import logging
+import signal
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -250,6 +251,8 @@ def report() -> str:
 async def trade(rule: str, days: int) -> int:
     from brokers.alpaca_broker import AlpacaBroker
 
+    # Ctrl-C already cancels this task, which closes positions; make `kill` do the same.
+    asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
     broker = AlpacaBroker(paper=True)
     for n in range(days):
         clock = await broker.get_clock()
@@ -279,8 +282,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
         return asyncio.run(trade(args.rule, args.days))
-    except KeyboardInterrupt:
-        logger.info("Stopped. Any open position was closed first; check the paper dashboard.")
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        logger.info("Stopped. Open positions were closed first unless a line above says otherwise.")
         return 1
 
 
