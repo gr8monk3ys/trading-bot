@@ -110,6 +110,7 @@ class BacktestBrokerCore:
         self.orders: List[Dict] = []
         self.trades: List[Dict] = []
         self.price_data: Dict[str, pd.DataFrame] = {}
+        self._closes: Dict[str, Dict] = {}  # symbol -> {bar timestamp: close}
         # Cash dividends per share by symbol and ex-date; empty = price-only run.
         self.dividends: Dict[str, Dict[pd.Timestamp, float]] = {}
         self.dividends_credited = 0.0
@@ -152,6 +153,7 @@ class BacktestBrokerCore:
     def set_price_data(self, symbol, data):
         """Set historical price data for a symbol"""
         self.price_data[symbol] = data
+        self._closes[symbol] = dict(zip(data.index, data["close"], strict=True))
 
     def get_price(self, symbol, date):
         """Get price for a symbol at given date"""
@@ -171,6 +173,9 @@ class BacktestBrokerCore:
             pass
 
         # Try exact match first
+        close = self._closes[symbol].get(date)
+        if close is not None:
+            return close
         try:
             if date in df.index:
                 return df.loc[date, "close"]

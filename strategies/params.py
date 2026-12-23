@@ -5,18 +5,24 @@ A strategy's ``Params`` dataclass is the single source of its defaults;
 strategy with a key that is not declared here raises. The four risk knobs
 default from the settings module, so ``MAX_CORRELATION`` in ``.env`` reaches
 the strategies.
+
+``SWEEP`` lists the values ``main.py optimize`` tries for a strategy when no
+``--param-ranges`` are given (ADR 0014). They bracket the defaults; they are not
+recommendations.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, fields
-from typing import Any, Dict, Mapping
+from typing import Any, ClassVar, Dict, Mapping, Sequence
 
 from config import RISK_PARAMS
 
 
 @dataclass
 class BaseParams:
+    SWEEP: ClassVar[Dict[str, Sequence]] = {}
+
     allocation: Any = None
     daily_exits: bool = False
     drawdown_threshold: float = 0.3
@@ -74,6 +80,15 @@ class BaseParams:
 
 @dataclass
 class MomentumParams(BaseParams):
+    SWEEP = {  # 2,880 settings
+        "fast_ma_period": range(5, 20, 5),
+        "medium_ma_period": range(20, 50, 10),
+        "slow_ma_period": range(50, 250, 50),
+        "adx_threshold": range(15, 35, 5),
+        "rsi_period": (7, 14, 21, 28),
+        "volume_factor": (0.8, 1.0, 1.2, 1.5, 2.0),
+    }
+
     adx_period: int = 14
     adx_threshold: int = 25
     atr_multiplier: float = 2.0
@@ -133,6 +148,13 @@ class MomentumBacktestParams(MomentumParams):
 
 @dataclass
 class MeanReversionParams(BaseParams):
+    SWEEP = {  # 240 settings; run_backtest only, so a smaller grid
+        "bb_period": (10, 15, 20, 30),
+        "bb_std": (1.5, 2.0, 2.5),
+        "rsi_period": (2, 7, 14, 21),
+        "std_threshold": (1.0, 1.5, 2.0, 2.5, 3.0),
+    }
+
     bb_period: int = 20
     bb_std: float = 2.0
     enable_short_selling: bool = True
@@ -173,6 +195,11 @@ class AdaptiveParams(BaseParams):
 
 @dataclass
 class SimpleMAParams(BaseParams):
+    SWEEP = {  # 90 settings; run_backtest only
+        "fast_period": range(5, 30, 5),
+        "slow_period": range(30, 210, 10),
+    }
+
     fast_period: int = 10
     slow_period: int = 30
 
@@ -190,6 +217,8 @@ class TrendParams(BaseParams):
     holdout (see scripts/run_candidate_gate.py).
     """
 
+    SWEEP = {"lookback_days": range(21, 505)}  # 484 settings: one month to two years
+
     lookback_days: int = 252  # ~12 months of sessions
     target_gross: float = 1.0  # all slots filled = 100% of equity, never margin
     symbols: Any = field(default_factory=lambda: list(TREND_UNIVERSE))
@@ -205,6 +234,12 @@ class VolManagedParams(BaseParams):
     ``target_vol`` only sets the average exposure; the pass bar compares
     against SPY at that same exposure, so it is not a lever for passing.
     """
+
+    SWEEP = {  # 2,600 settings
+        "vol_lookback_days": range(6, 132, 5),
+        "target_vol": (0.08, 0.10, 0.12, 0.15, 0.18, 0.20, 0.25, 0.30, 0.35, 0.40),
+        "rebalance_band": (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50),
+    }
 
     vol_lookback_days: int = 21  # last month's realised volatility (Moreira and Muir 2017)
     target_vol: float = 0.15  # annualised; weight = min(1, target_vol / realised vol)
@@ -225,6 +260,13 @@ class SwingRSIParams(BaseParams):
     its ``exit_sma_days`` average. Each position is ``target_gross / len(symbols)``
     of equity.
     """
+
+    SWEEP = {  # 3,300 settings
+        "rsi_period": range(2, 7),
+        "entry_rsi": range(5, 35, 5),
+        "trend_sma_days": range(50, 325, 25),
+        "exit_sma_days": range(3, 13),
+    }
 
     rsi_period: int = 2
     entry_rsi: float = 10.0

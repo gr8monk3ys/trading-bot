@@ -46,7 +46,7 @@ if str(REPO_ROOT) not in sys.path:
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from config import BASELINE  # noqa: E402
+from config import BASELINE, WINDOWS  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 
@@ -59,10 +59,6 @@ CANDIDATES = {
 # ADR 0011 as written: 40 bps slippage + 10 bps spread per fill. Before ADR 0013
 # these numbers were only printed; the broker's dynamic model was what ran.
 DEFAULT_COST_BPS = float(BASELINE["slippage_bps"] + BASELINE["spread_bps"])
-WINDOWS = {
-    "dev": ("2008-01-01", "2019-12-31"),
-    "holdout": ("2020-01-01", "2026-10-30"),
-}
 WARMUP_DAYS = 400  # calendar days loaded before the window so 12-month signals are ready
 MIN_ROUND_TRIPS = 100
 RESULTS = REPO_ROOT / "results"

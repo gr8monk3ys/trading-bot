@@ -191,3 +191,10 @@ BASELINE: BaselineSettings = {
     # same source regardless of which broker keys happen to be loaded.
     "data_source": "yfinance",
 }
+
+# Research windows (ADR 0011). Settings are chosen on "dev" only; the holdout is
+# opened once, by scripts/run_candidate_gate.py, and never tuned against.
+WINDOWS = {
+    "dev": ("2008-01-01", "2019-12-31"),
+    "holdout": ("2020-01-01", "2026-10-30"),
+}

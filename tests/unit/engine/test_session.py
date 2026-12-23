@@ -69,3 +69,44 @@ async def test_symbols_without_history_are_skipped_and_errors_are_counted():
     session = Session(_Broken(), broker, OrderSubmission(broker), ["AAA", "BBB"])
     report = await session.run_session(WHEN, {"AAA": pd.DataFrame({"close": [1.0]})})
     assert report.decisions == 1 and report.errors == 1 and report.intents == 0
+
+
+class _CountingSession(Session):
+    views = 0
+
+    async def portfolio(self):
+        self.views += 1
+        return await super().portfolio()
+
+
+class _BuysOnly:
+    def __init__(self, *symbols):
+        self.buys = symbols
+        self.cash = []
+
+    async def prepare(self, when, histories):
+        pass
+
+    async def decide(self, symbol, when, view):
+        self.cash.append(view.cash)
+        return [OrderIntent(symbol, "buy", 100)] if symbol in self.buys else []
+
+
+async def test_view_is_read_for_every_symbol_unless_reuse_is_asked_for():
+    """A live book can change between symbols, so reuse is off by default."""
+    histories = {s: pd.DataFrame({"close": [1.0]}) for s in ("AAA", "BBB")}
+    for reuse, expected in ((False, 2), (True, 1)):
+        broker = _broker()
+        session = _CountingSession(
+            _BuysOnly(), broker, OrderSubmission(broker), ["AAA", "BBB"], reuse_view=reuse
+        )
+        await session.run_session(WHEN, histories)
+        assert session.views == expected
+
+
+async def test_reused_view_is_refreshed_after_an_order():
+    broker = _broker()
+    strategy = _BuysOnly("AAA")
+    session = Session(strategy, broker, OrderSubmission(broker), ["AAA", "BBB"], reuse_view=True)
+    await session.run_session(WHEN, {s: pd.DataFrame({"close": [1.0]}) for s in ("AAA", "BBB")})
+    assert strategy.cash[0] == 10_000.0 and strategy.cash[1] < 10_000.0

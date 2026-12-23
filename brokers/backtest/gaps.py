@@ -257,7 +257,8 @@ class BacktestBrokerGapsMixin:
         try:
             import pytz
 
-            if hasattr(date, "tzinfo") and date.tzinfo is None:
+            # Naive bars (yfinance) are matched with naive dates; no copy needed.
+            if df.index.tz is not None and hasattr(date, "tzinfo") and date.tzinfo is None:
                 date = date.replace(tzinfo=pytz.UTC)
 
             try:
