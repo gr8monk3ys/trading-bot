@@ -47,8 +47,8 @@ uv run python main.py backtest --strategy MomentumStrategyBacktest --symbols SPY
 uv run python scripts/run_etf_baseline.py     # regenerates the table above
 uv run python scripts/audit_results.py        # audits the committed artifacts
 uv run python main.py live                    # paper trading
-uv run python scripts/run_daytrade_gate.py    # tests three day trading rules on Alpaca's bars (needs paper keys)
-uv run python scripts/run_daytrade_paper.py --rule noise_area --days 20   # runs one of them on the paper account
+uv run python -m scripts.run_daytrade_gate    # tests three day trading rules on Alpaca's bars (needs paper keys)
+uv run python -m scripts.run_daytrade_paper --rule noise_area --days 20   # runs one of them on the paper account
 ```
 
 `docs/architecture.md` has the data flow; `docs/strategy_guide.md` describes the signals.

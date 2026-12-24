@@ -1,9 +1,9 @@
 """Trade one day trading rule on the Alpaca PAPER account (ADR 0015).
 
 Usage:
-    uv run python scripts/run_daytrade_paper.py --rule noise_area            # one session
-    uv run python scripts/run_daytrade_paper.py --rule noise_area --days 20  # keep going
-    uv run python scripts/run_daytrade_paper.py --report                     # results so far
+    uv run python -m scripts.run_daytrade_paper --rule noise_area            # one session
+    uv run python -m scripts.run_daytrade_paper --rule noise_area --days 20  # keep going
+    uv run python -m scripts.run_daytrade_paper --report                     # results so far
 
 Leave it running: it waits for the open, looks at each finished 5-minute bar,
 and is flat by 15:55 New York time (five minutes before an early close). It
@@ -22,21 +22,17 @@ import asyncio
 import csv
 import logging
 import signal
-import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+import pandas as pd
 
-import pandas as pd  # noqa: E402
-
-from engine.intraday import FIELDS, RULES, build_days  # noqa: E402
-from engine.order_submission import OrderIntent, OrderSubmission  # noqa: E402
-from scripts.trend_paper_report import COLUMNS, slippage_bps  # noqa: E402
+from engine.intraday import FIELDS, RULES, build_days
+from engine.order_submission import OrderIntent, OrderSubmission
+from scripts.trend_paper_report import COLUMNS, slippage_bps
 
 logger = logging.getLogger("daytrade_paper")
+REPO_ROOT = Path(__file__).resolve().parent.parent
 SYMBOLS = ["SPY", "QQQ"]
 LOG_DIR = REPO_ROOT / "logs"
 ORDERS, DAYS = "daytrade_orders.csv", "daytrade_days.csv"

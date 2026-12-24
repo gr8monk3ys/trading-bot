@@ -74,5 +74,5 @@ nothing more.
 ## Result
 
 Not run yet: the build machine cannot reach Alpaca. Run
-`uv run python scripts/run_daytrade_gate.py` and commit
+`uv run python -m scripts.run_daytrade_gate` and commit
 `results/daytrade_*`.

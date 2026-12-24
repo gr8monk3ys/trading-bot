@@ -145,7 +145,10 @@ async def test_paper_trades_exactly_what_the_backtest_trades(rule, close, seed):
     broker = FakeAlpaca(frames, sessions)
     await run_day(broker, rule)
     got = [(s, i, side, price) for s, i, side, _, price in broker.fills]
-    key = lambda f: (f[0], f[1], f[2])  # noqa: E731
+
+    def key(fill):
+        return fill[:3]
+
     expected = sorted(backtest_fills(frames, sessions, rule), key=key)
     assert [key(f) for f in sorted(got, key=key)] == [key(f) for f in expected]
     assert [f[3] for f in sorted(got, key=key)] == pytest.approx([f[3] for f in expected])
