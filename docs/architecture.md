@@ -2,7 +2,7 @@
 
 This document is the single entry point for understanding the code organization of this repo. Read it before reading code.
 
-**One-line context:** this is a paper-only experimental trading bot with **no demonstrated edge** — at matched exposure the momentum strategy underperforms SPY buy-and-hold (see `results/etf_baseline_2020-2024_exposure_sweep.md`; the earlier "drawdown-control sleeve" story was an exposure artifact). See [`results/where_we_landed.md`](../results/where_we_landed.md) for the full validation history and [`PROFITABILITY_RESEARCH.md`](PROFITABILITY_RESEARCH.md) for realistic performance expectations. The May 2026 honest cleanup and form-cleanup refactor reduced the repo from 193K to ~45K LOC and reorganized the remaining code into the structure described here.
+**One-line context:** this is a paper-only experimental trading bot with **no demonstrated edge** — at matched exposure the momentum strategy underperforms SPY buy-and-hold (see `results/etf_baseline_2020-2024_exposure_sweep.md`; the earlier "drawdown-control sleeve" story was an exposure artifact). See [`results/where_we_landed.md`](../results/where_we_landed.md) for the full validation history. The May 2026 honest cleanup and form-cleanup refactor reduced the repo from 193K to ~45K LOC and reorganized the remaining code into the structure described here.
 
 ## Data flow
 
@@ -35,7 +35,7 @@ The main data-flow paths through the system:
         │  └─────────────────┬───────────────────┘  │
         └─────────────────────┼─────────────────────┘
                               │
-                              │ submit_entry_order / submit_exit_order
+                              │ OrderIntent
                               ▼
               ┌───────────────────────────────────┐
               │       OrderSubmission              │  one path for both modes:
@@ -120,7 +120,7 @@ Core utilities:
 - `utils/audit_log.py` — hash-chained event logging.
 - `utils/websocket_manager.py` — auto-reconnecting websocket abstraction.
 - `utils/kelly_criterion.py` — Kelly position-sizing math.
-- `utils/order_lifecycle.py`, `utils/partial_fill_tracker.py`, `utils/performance_tracker.py`, `utils/sector_rotation.py`, `utils/portfolio_stress.py` — order/portfolio support used by the broker mixins and scanner.
+- `utils/order_lifecycle.py`, `utils/partial_fill_tracker.py`, `utils/sector_rotation.py`, `utils/portfolio_stress.py` — order/portfolio support used by the broker mixins and scanner.
 
 ### `data/`
 Data providers (small footprint after the 2026-05 cleanup).
@@ -183,29 +183,27 @@ Optional FastAPI dashboard for live monitoring.
 In live mode:
 
 ```
-Strategy.execute_trade()
-  → BaseStrategy.submit_entry_order(OrderIntent)
-    → OrderSubmission.submit(intent)                 (engine/order_submission.py)
-      → AlpacaBroker._internal_submit_order(request, gateway_token)
-        → brokers/alpaca/orders.py::AlpacaOrdersMixin._internal_submit_order
-          → alpaca-py TradingClient.submit_order
-            → Alpaca API
+Session: strategy.decide() returns OrderIntents              (engine/session.py)
+  → OrderSubmission.submit(intent)                           (engine/order_submission.py)
+    → AlpacaBroker._internal_submit_order(request, gateway_token)
+      → brokers/alpaca/orders.py::AlpacaOrdersMixin._internal_submit_order
+        → alpaca-py TradingClient.submit_order
+          → Alpaca API
 ```
 
 In backtest mode:
 
 ```
-Strategy.execute_trade()
-  → BaseStrategy.submit_entry_order(OrderIntent)
-    → OrderSubmission.submit(intent)                 (same module, backtest broker behind it)
-      → BacktestBroker.submit_order_advanced(...) → place_order(...)
-        → brokers/backtest/execution.py::BacktestBrokerExecutionMixin.place_order
-          → applies slippage + spread, records the trade in self._trades
+Session: strategy.decide() returns OrderIntents
+  → OrderSubmission.submit(intent)                           (same module, backtest broker behind it)
+    → BacktestBroker.submit_order_advanced(...) → place_order(...)
+      → brokers/backtest/execution.py::BacktestBrokerExecutionMixin.place_order
+        → applies slippage + spread, records the trade in self._trades
 ```
 
 ## What's NOT in this repo
 
-- Tier-3 institutional features (LSTM, RL, factor models, LLM analysis, alt-data scrapers, options trading, news sentiment) — **all deleted** in the May 2026 cleanup; the last unvalidated remainder (`research/`) was moved to the `archive/research` branch in August 2026. See `results/where_we_landed.md` for the deletion list. Do not reintroduce without evidence.
+- Tier-3 institutional features (LSTM, RL, factor models, LLM analysis, alt-data scrapers, options trading, news sentiment) — **all deleted** in the May 2026 cleanup; the last unvalidated remainder (`research/`) was removed from `main` in August 2026. See `results/where_we_landed.md` for the deletion list. Do not reintroduce without evidence.
 - The "9 phases of institutional features" framing — **also deleted**. If you're tempted to add a "Phase 10," stop and read `results/where_we_landed.md`.
 
 ## Conventions
