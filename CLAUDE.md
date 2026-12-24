@@ -52,6 +52,9 @@ them every time, not only when one happens to trigger:
 - Backtest costs: the broker runs a dynamic spread + impact model (a few bps) unless
   `fixed_cost_bps` is passed; `config.BASELINE`'s 40 + 10 bps is NOT applied by
   default (ADR 0013). The gate charges a flat 50 bps per fill (`--cost-bps`).
+- Sweep settings: `make core` once (needs cargo), then
+  `uv run python main.py optimize --strategy SwingRSI --cost-bps 50`. Dev window only; it
+  refuses holdout dates. A winner is a new candidate for the gate, not a result.
 - New candidates go through `scripts/run_candidate_gate.py --candidate <name> --window dev` first; the holdout
   window is locked (`results/holdout_lock.json`, ADR 0011). Never open it for a
   candidate that failed dev, and never tune against it.
@@ -85,6 +88,9 @@ them every time, not only when one happens to trigger:
   tests and config in the same commit as the module.
 - Every refactor step must reproduce the committed baseline JSON before merge; the
   baseline pins `data_source: yfinance` in `config.BASELINE` (ADR 0002, 0008).
+- `rust/` repeats the daily loop for sweeps (ADR 0014). A change to `run_backtest`, the
+  cost model or a covered strategy needs the same change there, then `make core`;
+  `tests/unit/engine/test_backtest_core.py` fails otherwise.
 - Strategy parameters are declared once in `strategies/params.py`; an unknown key
   raises. Kelly sizing is off by default until a >=50-trade backtest says otherwise
   (ADR 0006, 0010).

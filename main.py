@@ -15,8 +15,10 @@ import argparse
 import asyncio
 import json
 import logging
+import math
 import os
 import sys
+import time
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -26,9 +28,12 @@ import pandas as pd
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from brokers.alpaca_broker import AlpacaBroker
-from config import SYMBOLS
-from engine.historical_bars import DataUnavailableError
+from config import SYMBOLS, WINDOWS
+from engine import backtest_core
+from engine.historical_bars import DataUnavailableError, YFinanceBars, load_bars
+from engine.performance_metrics import verdict
 from engine.strategy_manager import StrategyManager
+from engine.sweep import grid, sweep
 from utils.audit_log import AuditEventType, AuditLog
 from utils.circuit_breaker import CircuitBreaker
 
@@ -491,128 +496,154 @@ async def run_live(args) -> None:
                 logger.warning(f"Error closing audit log: {exc}")
 
 
-async def optimize_parameters(args) -> None:
-    """Grid-search strategy parameters."""
-    strategy_manager = None
+def _range_values(name: str, spec: dict[str, float]) -> list:
+    """The values a ``{"min", "max", "step"}`` range stands for, both ends included."""
     try:
-        logger.info(f"Starting parameter optimization for {args.strategy}")
-        broker = AlpacaBroker(paper=True)
-        strategy_manager = StrategyManager(broker=broker)
+        low, high, step = spec["min"], spec["max"], spec["step"]
+        valid = all(math.isfinite(value) for value in (low, high, step))
+    except (KeyError, TypeError):
+        valid = False
+    if not valid:
+        raise SystemExit(f'--param-ranges: {name} needs numbers for "min", "max" and "step"')
+    if step <= 0 or low > high:
+        raise SystemExit(f"--param-ranges: {name} is an empty range")
+    count = int((high - low) / step + 1e-9) + 1
+    return [round(low + i * step, 10) for i in range(count)]
 
-        available_strategies = strategy_manager.get_available_strategy_names()
-        resolved = _resolve_strategy_name(args.strategy, available_strategies)
+
+# Calendar days of bars loaded before the window, so the longest built-in lookback
+# (504 sessions) is ready on day one and every setting is scored on the same years.
+_OPTIMIZE_WARMUP_DAYS = 760
+
+# --optimize-for -> (metric, best is highest)
+_OBJECTIVES = {
+    "sharpe": ("sharpe_ratio", True),
+    "return": ("total_return", True),
+    "drawdown": ("max_drawdown", False),
+}
+
+
+async def optimize_parameters(args) -> None:
+    """Backtest a grid of settings for one strategy and report the best (ADR 0014)."""
+    start, end = (datetime.strptime(d, "%Y-%m-%d") for d in (args.start_date, args.end_date))
+    locked_from, locked_to = (datetime.strptime(d, "%Y-%m-%d") for d in WINDOWS["holdout"])
+    if end >= locked_from and start <= locked_to:
+        raise SystemExit(
+            f"{start:%Y-%m-%d} to {end:%Y-%m-%d} overlaps the locked holdout "
+            f"({locked_from:%Y-%m-%d} to {locked_to:%Y-%m-%d}). Settings picked on it leave nothing to "
+            "check them against (ADR 0011). End before it, for example --end-date "
+            f"{WINDOWS['dev'][1]}."
+        )
+
+    if args.cost_bps is not None and not 0 <= args.cost_bps < 10_000:
+        raise SystemExit("--cost-bps must be between 0 and 10000")
+
+    source = YFinanceBars()
+    strategy_manager = StrategyManager(broker=source)
+    try:
+        available = strategy_manager.get_available_strategy_names()
+        resolved = _resolve_strategy_name(args.strategy, available)
         if resolved is None:
-            logger.error(f"Strategy '{args.strategy}' not found")
-            return
-
+            raise SystemExit(f"Strategy '{args.strategy}' not found. Available: {available}")
         strategy_class = strategy_manager.available_strategies[resolved]
-        temp_strategy = strategy_class(broker=broker, symbols=[])
-        default_params = temp_strategy.default_parameters()
-
-        param_ranges: dict = {}
-        if args.param_ranges:
-            try:
-                param_ranges = json.loads(args.param_ranges)
-            except json.JSONDecodeError:
-                logger.error("Invalid JSON for parameter ranges")
-                return
-
-        if not param_ranges:
-            for param, value in default_params.items():
-                if isinstance(value, (int, float)) and param != "allocation":
-                    if isinstance(value, int):
-                        param_ranges[param] = {
-                            "min": max(1, int(value * 0.5)),
-                            "max": int(value * 1.5),
-                            "step": 1,
-                        }
-                    else:
-                        param_ranges[param] = {
-                            "min": value * 0.5,
-                            "max": value * 1.5,
-                            "step": value * 0.1,
-                        }
-
-        logger.info(f"Parameter ranges: {param_ranges}")
-
-        start_date = datetime.strptime(args.start_date, "%Y-%m-%d").date()
-        end_date = datetime.strptime(args.end_date, "%Y-%m-%d").date()
-        symbols = args.symbols.split(",") if args.symbols else SYMBOLS
-
-        import itertools
-
-        param_values: dict = {}
-        for param, range_info in param_ranges.items():
-            min_val = range_info["min"]
-            max_val = range_info["max"]
-            step = range_info["step"]
-            if isinstance(min_val, int) and isinstance(max_val, int):
-                values = list(range(min_val, max_val + 1, step))
-            else:
-                values: list = []
-                val = min_val
-                while val <= max_val:
-                    values.append(val)
-                    val += step
-            param_values[param] = values
-
-        param_names = list(param_values.keys())
-        combinations = list(itertools.product(*[param_values[p] for p in param_names]))
-        logger.info(f"Testing {len(combinations)} parameter combinations")
-
-        results: list = []
-        for i, combo in enumerate(combinations):
-            params = default_params.copy()
-            for j, param in enumerate(param_names):
-                params[param] = combo[j]
-            logger.info(f"Combination {i + 1}/{len(combinations)}: {params}")
-
-            result = await strategy_manager.backtest_engine.run_backtest(
-                strategy_class=strategy_class,
-                symbols=symbols,
-                start_date=start_date,
-                end_date=end_date,
-                initial_capital=args.capital,
-                strategy_params=params,
-                execution_profile=args.execution_profile,
-            )
-            metrics = strategy_manager.perf_metrics.calculate_metrics(result)
-            results.append({"params": params, "metrics": metrics})
-
-        if args.optimize_for == "return":
-            best_result = max(results, key=lambda x: x["metrics"]["total_return"])
-        elif args.optimize_for == "drawdown":
-            best_result = min(results, key=lambda x: x["metrics"]["max_drawdown"])
-        else:
-            best_result = max(results, key=lambda x: x["metrics"]["sharpe_ratio"])
-
-        print("\n--- Parameter Optimization Results ---")
-        print(f"Best parameters for {resolved} optimized for {args.optimize_for}:")
-        for param, value in best_result["params"].items():
-            if param in param_ranges:
-                print(f"  {param}: {value}")
-
-        print("\nPerformance:")
-        print(f"  Total Return: {best_result['metrics']['total_return']:.2%}")
-        print(f"  Sharpe Ratio: {best_result['metrics']['sharpe_ratio']:.2f}")
-        print(f"  Max Drawdown: {best_result['metrics']['max_drawdown']:.2%}")
-        print(f"  Win Rate:     {best_result['metrics']['win_rate']:.2%}")
-
-        output_file = f"{resolved}_optimized_params.json"
-        with open(output_file, "w") as f:
-            json.dump(
-                {"optimized_params": best_result["params"], "performance": best_result["metrics"]},
-                f,
-                indent=4,
-                default=str,
-            )
-        logger.info(f"Wrote optimized parameters to {output_file}")
-
-    except Exception as e:
-        logger.error(f"Error in optimize mode: {e}", exc_info=True)
     finally:
-        if strategy_manager is not None:
-            strategy_manager.close()
+        strategy_manager.close()
+
+    ranges = strategy_class.Params.SWEEP
+    if args.param_ranges:
+        try:
+            given = json.loads(args.param_ranges)
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"--param-ranges is not valid JSON: {e}") from e
+        if not isinstance(given, dict) or not given:
+            raise SystemExit("--param-ranges must be a JSON object naming at least one parameter")
+        ranges = {name: _range_values(name, spec) for name, spec in given.items()}
+    try:
+        strategy_class.Params.check(ranges)
+    except ValueError as e:
+        raise SystemExit(f"--param-ranges: {e}") from e
+    if not ranges:
+        raise SystemExit(f"{resolved} has no built-in ranges; pass --param-ranges")
+    settings = grid(ranges)
+
+    symbols = strategy_class.Params.defaults()["symbols"] or SYMBOLS
+    if args.symbols:
+        symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
+    load_from = start - timedelta(days=_OPTIMIZE_WARMUP_DAYS)
+    bars = await load_bars(source, symbols, f"{load_from:%Y-%m-%d}", f"{end:%Y-%m-%d}")
+    if not bars.ok:
+        logger.error(f"Optimize aborted: {DataUnavailableError(bars)}")
+        raise SystemExit(2)
+
+    print(f"Testing {len(settings):,} settings of {resolved} on {', '.join(symbols)}...")
+    if not backtest_core.available():
+        print(
+            "The Rust core is not built or is out of date, so this can take hours. `make core` builds it."
+        )
+    started = time.perf_counter()
+    outcomes = sweep(
+        strategy_class,
+        settings,
+        bars,
+        start=start,
+        end=end,
+        initial_capital=args.capital,
+        execution_profile=args.execution_profile,
+        fixed_cost_bps=args.cost_bps,
+    )
+    elapsed = time.perf_counter() - started
+
+    failed = [o for o in outcomes if o.error]
+    traded = [o for o in outcomes if o.metrics.get("num_trades")]
+    metric, highest = _OBJECTIVES[args.optimize_for]
+    ranked = sorted(traded, key=lambda o: o.metrics[metric], reverse=highest)
+
+    print("\n--- Parameter Optimization Results ---")
+    print(
+        f"{len(settings):,} settings tested in {elapsed:.1f}s, "
+        f"{args.start_date} to {args.end_date}: {len(traded):,} traded, "
+        f"{len(outcomes) - len(traded) - len(failed):,} never traded, {len(failed):,} failed"
+    )
+    if failed:
+        print(f"First failure: {failed[0].setting}: {failed[0].error}")
+    if not ranked:
+        raise SystemExit("No setting made a trade, so there is nothing to rank.")
+
+    print(f"\nBest by {args.optimize_for}:")
+    print(f"  {'Sharpe':>6} {'Return':>9} {'Drawdown':>9} {'Trades':>6}  Setting")
+    for o in ranked[:5]:
+        m = o.metrics
+        chosen = ", ".join(f"{name}={value}" for name, value in o.setting.items())
+        print(
+            f"  {m['sharpe_ratio']:>6.2f} {m['total_return']:>9.2%} "
+            f"{m['max_drawdown']:>9.2%} {m['num_trades']:>6}  {chosen}"
+        )
+    best = ranked[0]
+    judged = verdict(best.metrics, best.metrics["num_trades"])
+    print(f"\nVerdict on the first: {'; '.join((judged.status, *judged.reasons))}")
+    print(
+        f"It is the best of {len(traded):,} tries on the same prices, so part of it is luck.\n"
+        "Nothing here checks it on prices it was not chosen on."
+    )
+
+    output_file = f"{resolved}_optimized_params.json"
+    with open(output_file, "w") as f:
+        json.dump(
+            {
+                "optimized_params": best.setting,
+                "performance": best.metrics,
+                "optimized_for": args.optimize_for,
+                "settings_tested": len(settings),
+                "symbols": symbols,
+                "start_date": args.start_date,
+                "end_date": args.end_date,
+                "cost_bps": args.cost_bps,
+            },
+            f,
+            indent=4,
+            default=str,
+        )
+    print(f"\nWrote {output_file}")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -725,12 +756,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_opt.add_argument("--symbols", default=None, help="Comma-separated symbols")
     p_opt.add_argument(
-        "--start-date",
-        default=(datetime.now() - timedelta(days=90)).strftime("%Y-%m-%d"),
+        "--start-date", default=WINDOWS["dev"][0], help="Default: start of the dev window"
     )
     p_opt.add_argument(
         "--end-date",
-        default=datetime.now().strftime("%Y-%m-%d"),
+        default=WINDOWS["dev"][1],
+        help="Default: end of the dev window. Dates in the locked holdout are refused.",
     )
     p_opt.add_argument("--capital", type=float, default=100000)
     p_opt.add_argument(
@@ -738,10 +769,26 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=["idealistic", "realistic", "stressed"],
         default="realistic",
     )
-    p_opt.add_argument("--param-ranges", default=None, help="JSON object of parameter ranges")
+    p_opt.add_argument(
+        "--param-ranges",
+        default=None,
+        help=(
+            'JSON object, e.g. \'{"rsi_period": {"min": 2, "max": 6, "step": 1}}\'. '
+            "Default: the strategy's SWEEP in strategies/params.py"
+        ),
+    )
+    p_opt.add_argument(
+        "--cost-bps",
+        type=float,
+        default=None,
+        help=(
+            "Flat cost per fill in basis points; scripts/run_candidate_gate.py charges 50. "
+            "Default: the broker's spread and impact model"
+        ),
+    )
     p_opt.add_argument(
         "--optimize-for",
-        choices=["sharpe", "return", "drawdown"],
+        choices=list(_OBJECTIVES),
         default="sharpe",
     )
 

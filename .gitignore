@@ -24,6 +24,9 @@ wheels/
 .installed.cfg
 *.egg
 
+# Rust build output (make core)
+rust/target/
+
 # Virtual environments
 venv/
 env/
@@ -88,6 +91,7 @@ audit_logs/
 *.sqlite3
 
 # Trading bot results
+*_optimized_params.json
 results/*
 # Exceptions: artifacts that documentation cites. If README, CLAUDE.md,
 # where_we_landed.md or docs/ points at a results file, it MUST be listed

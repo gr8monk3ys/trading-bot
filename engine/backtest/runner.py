@@ -28,7 +28,6 @@ from datetime import datetime
 from typing import Any, Dict, List, Type
 
 import pandas as pd
-import pytz
 
 from engine.historical_bars import BrokerBars, DataUnavailableError, YFinanceBars, load_bars
 from engine.order_submission import OrderIntent
@@ -51,6 +50,16 @@ def _mean_fill_cost_bps(orders: List[Dict[str, Any]]) -> float:
         notional += qty * price
         cost += qty * price * float(o.get("slippage_bps") or 0.0)
     return cost / notional if notional else 0.0
+
+
+def _bars_before(df: pd.DataFrame, when: datetime) -> pd.DataFrame:
+    """Rows strictly before ``when``, sliced by position (bars are in time order)."""
+    ts = pd.Timestamp(when)
+    if df.index.tz is None:
+        ts = ts.tz_localize(None)
+    elif ts.tzinfo is None:
+        ts = ts.tz_localize("UTC")
+    return df.iloc[: df.index.searchsorted(ts)]
 
 
 class BacktestRunnerMixin:
@@ -172,7 +181,8 @@ class BacktestRunnerMixin:
 
         order_submission = OrderSubmission(backtest_broker, recorder=TradeRecorder())
         strategy.order_submission = order_submission
-        session = Session(strategy, backtest_broker, order_submission, symbols)
+        # Only our own orders change the simulated book, so the view can be reused.
+        session = Session(strategy, backtest_broker, order_submission, symbols, reuse_view=True)
 
         # Initialize the strategy if it has an initialize method
         if hasattr(strategy, "initialize"):
@@ -218,15 +228,7 @@ class BacktestRunnerMixin:
                                     f"(slippage: ${gap.slippage_from_stop:.2f})"
                                 )
 
-                # Populate price history and current_data for the strategy
-                # Make current_date timezone-aware for comparison with UTC index
-                current_date_utc = (
-                    current_date.replace(tzinfo=pytz.UTC)
-                    if current_date.tzinfo is None
-                    else current_date
-                )
-
-                # Ensure strategy has current_data attribute
+                # Populate price history for the strategy.
                 # No survivorship-bias correction: trade the full symbol list each day.
                 # Strategies see bars strictly BEFORE the current session (no look-ahead).
                 histories = {}
@@ -234,12 +236,7 @@ class BacktestRunnerMixin:
                     df = backtest_broker.price_data.get(symbol)
                     if df is None:
                         continue
-                    try:
-                        historical = df[df.index < current_date_utc]
-                    except TypeError:
-                        df_naive = df.copy()
-                        df_naive.index = df_naive.index.tz_localize(None)
-                        historical = df_naive[df_naive.index < current_date.replace(tzinfo=None)]
+                    historical = _bars_before(df, current_date)
                     if len(historical) > 0:
                         histories[symbol] = historical
 

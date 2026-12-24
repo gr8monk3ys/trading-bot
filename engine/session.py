@@ -52,7 +52,18 @@ class SessionReport:
 class Session:
     """Drive one strategy over sessions of bars; submit what it decides."""
 
-    def __init__(self, strategy: Any, broker: Any, order_submission: Any, symbols: List[str]):
+    def __init__(
+        self,
+        strategy: Any,
+        broker: Any,
+        order_submission: Any,
+        symbols: List[str],
+        *,
+        reuse_view: bool = False,
+    ):
+        # Backtests only: keep one portfolio view until an order is submitted.
+        # A live book can change between symbols, so it is read every time.
+        self.reuse_view = reuse_view
         self.strategy = strategy
         self.broker = broker
         self.order_submission = order_submission
@@ -79,7 +90,8 @@ class Session:
         """One session: prepare signals from bars strictly before ``when``, then decide per symbol.
 
         The portfolio view is refreshed before every symbol because each fill
-        changes cash and equity, and sizing reads them.
+        changes cash and equity, and sizing reads them. With ``reuse_view`` it
+        is refreshed only after an order.
         """
         report = SessionReport(when=when)
         try:
@@ -88,12 +100,14 @@ class Session:
             logger.warning(f"prepare failed on {when.date()}: {e}")
             report.errors += 1
             return report
+        view: Optional[PortfolioView] = None
         for symbol in self.symbols:
             if symbol not in histories:
                 continue
             report.decisions += 1
             try:
-                view = await self.portfolio()
+                if view is None or not self.reuse_view:
+                    view = await self.portfolio()
                 intents: List[OrderIntent] = list(await self.strategy.decide(symbol, when, view))
             except Exception as e:
                 logger.warning(f"decide failed for {symbol} on {when.date()}: {e}")
@@ -101,6 +115,7 @@ class Session:
                 continue
             for intent in intents:
                 report.intents += 1
+                view = None
                 outcome = await self.order_submission.submit(intent)
                 report.outcomes.append(outcome)
                 if not outcome.ok:
