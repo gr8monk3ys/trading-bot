@@ -4,7 +4,7 @@ Alpaca paper-trading bot in async Python with a backtester. Verdict, from
 `results/etf_baseline_2020-2024_exposure_sweep.md` (2020-2024, exits active):
 momentum +17.6% / Sharpe 0.19 at rf=2% (0.42 at rf=0) / 26 trades vs SPY buy-and-hold +95.3% / 0.75 (rf=0).
 Nothing here beats buy-and-hold. Paper only; never deploy real capital.
-Cite only that file for numbers; older `results/*.md` carry SUPERSEDED banners.
+Cite only that file for numbers.
 
 ## How we work
 
@@ -20,7 +20,11 @@ them every time, not only when one happens to trigger:
   `/impeccable critique` or `/impeccable audit` on it before you're done.
 - **Ponytail** is always on: the simplest code that works, no unrequested
   abstractions or dependencies. Run `ponytail-review` on the diff before
-  opening a PR and cut what the task didn't need.
+  opening a PR and cut what the task didn't need. Simplest correct fix at the
+  root cause, not the smallest diff.
+- **Corrections become checks:** a mistake corrected twice becomes a lint,
+  type or test whose error names the fix; delete the prose once it lands.
+  `scripts/agent_ratchet.py` fails any new suppression or uncited TODO.
 - **Plan first:** anything bigger than a quick fix starts as a one-page plan
   in `docs/plans/` (skill `plan-first`), then a fresh context builds from it.
 - **Prove it:** a failing test first, `./scripts/verify` green, and the change
@@ -45,7 +49,6 @@ them every time, not only when one happens to trigger:
 - Tests: `uv run pytest tests/unit/` (CI also runs it with `-W error`).
   `asyncio_mode = auto`; never add `@pytest.mark.asyncio`.
 - Lint: `uv run ruff check . && uv run black --check .` (line length 100).
-- Everything CI runs locally: `make check` (ruff, black, strict-warning unit tests).
 - Backtest: `uv run python main.py backtest --strategy MomentumStrategyBacktest --start-date 2024-01-01 --end-date 2024-12-31`
 - Paper: `uv run python main.py live` (needs `.env`; `--force` outside market hours).
 - Regenerate the canonical numbers: `uv run python scripts/run_etf_baseline.py`.
@@ -65,19 +68,12 @@ them every time, not only when one happens to trigger:
 
 ## Where things live
 
-- `strategies/` momentum (+ `_backtest` daily variant), mean reversion, adaptive
-  regime switcher, `risk_manager/`, `base_strategy.py`.
-- `brokers/` Alpaca wrapper, backtest broker, `order_builder.py`.
-- `engine/` backtest engine, performance metrics, strategy manager, order submission.
-- `utils/` circuit breaker, market regime, websocket, audit log. Trade history is `engine/trade_history.py`.
 - `main.py` the only CLI: `live`, `backtest`, `optimize`.
 - `results/` committed backtest artifacts; `docs/architecture.md` for the data flow.
-- Unvalidated quant code (factor models, pairs trading, walk-forward harness) is
-  on branch `archive/research`, not on main.
 
 ## Gotchas
 
-- Every broker call is async. `OrderBuilder` is imported inside methods (circular import).
+- Every broker call is async.
 - No strategy subscribes to bars: `LiveSession` is the only subscriber and drives
   `prepare()`/`decide()`; strategies never hold a broker for orders (ADR 0001).
 - Both paths run through `engine/session.py`: strategies `prepare()`/`decide()`, the
