@@ -1,8 +1,8 @@
 """Test the day trading rules on Alpaca's past 5-minute bars (ADR 0015).
 
 Usage:
-    uv run python scripts/run_daytrade_gate.py            # needs paper keys in .env
-    uv run python scripts/run_daytrade_gate.py --refresh  # download the bars again
+    uv run python -m scripts.run_daytrade_gate            # needs paper keys in .env
+    uv run python -m scripts.run_daytrade_gate --refresh  # download the bars again
 
 Reads prices only; it places no orders. The dev window (2016-2019) runs for
 every rule. The holdout (2020-01-01 .. 2026-10-30, shared with
@@ -22,20 +22,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+
+from engine.intraday import RULES, build_days, hold_day, performance, simulate
+from scripts.run_candidate_gate import LOCK, WINDOWS, _git_sha
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-
-from engine.intraday import RULES, build_days, hold_day, performance, simulate  # noqa: E402
-from scripts.run_candidate_gate import LOCK, WINDOWS, _git_sha  # noqa: E402
-
 SYMBOLS = ["SPY", "QQQ"]
 FIRST_DATE = "2016-01-04"  # Alpaca's history starts in 2016
 DEV = (FIRST_DATE, WINDOWS["dev"][1])
