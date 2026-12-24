@@ -1,7 +1,7 @@
 """Sweep the slower strategies' settings, and judge them without hindsight (ADR 0016).
 
 Usage:
-    uv run python scripts/run_walk_forward.py
+    uv run python -m scripts.run_walk_forward
 
 Needs no keys and places no orders: daily prices come from Yahoo Finance. Every
 setting runs through ``run_backtest`` on 2008-2019 with dividends. Each year
@@ -24,36 +24,31 @@ import json
 import logging
 import multiprocessing
 import os
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+import pandas as pd
 
-import pandas as pd  # noqa: E402
-
-from config import BASELINE, WINDOWS  # noqa: E402
-from engine.backtest_engine import BacktestEngine  # noqa: E402
-from engine.historical_bars import (  # noqa: E402
+from config import BASELINE, WINDOWS
+from engine.backtest_engine import BacktestEngine
+from engine.historical_bars import (
     BarsResult,
     DataUnavailableError,
     YFinanceBars,
     load_bars,
     load_dividends,
 )
-from engine.sweep import grid  # noqa: E402
-from engine.walk_forward import Runs, alpha, judge, stats, walk_forward  # noqa: E402
-from scripts.run_candidate_gate import _git_sha, _prices  # noqa: E402
-from strategies.momentum_strategy_backtest import MomentumStrategyBacktest  # noqa: E402
-from strategies.params import SWING_RSI_UNIVERSE, TREND_UNIVERSE, VOL_MANAGED_UNIVERSE  # noqa: E402
-from strategies.swing_rsi_strategy import SwingRSIStrategy  # noqa: E402
-from strategies.trend_following_strategy import TrendFollowingStrategy  # noqa: E402
-from strategies.vol_managed_strategy import VolManagedStrategy  # noqa: E402
+from engine.sweep import grid
+from engine.walk_forward import Runs, alpha, judge, stats, walk_forward
+from scripts.run_candidate_gate import _git_sha, _prices
+from strategies.momentum_strategy_backtest import MomentumStrategyBacktest
+from strategies.params import SWING_RSI_UNIVERSE, TREND_UNIVERSE, VOL_MANAGED_UNIVERSE
+from strategies.swing_rsi_strategy import SwingRSIStrategy
+from strategies.trend_following_strategy import TrendFollowingStrategy
+from strategies.vol_managed_strategy import VolManagedStrategy
 
 DEV = WINDOWS["dev"]
 LOAD_FROM = "2006-06-01"  # DBC, the youngest ETF here, started that February
@@ -61,7 +56,7 @@ TRADE_YEARS = range(2011, 2020)
 COST_BPS = 10.0  # ADR 0013's provisional cost
 COSTS = [COST_BPS, 2.0]  # the second is about the real spread, to see if costs decide it
 MIN_T = 2.33
-RESULTS = REPO_ROOT / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 SWING = {
     "rsi_period": (2, 3, 4),

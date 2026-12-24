@@ -66,5 +66,5 @@ On made-up prices, at full size:
 ## Result
 
 Not run yet: the build machine cannot reach Yahoo Finance. Run
-`uv run python scripts/run_walk_forward.py` and commit
+`uv run python -m scripts.run_walk_forward` and commit
 `results/walk_forward_dev.*`.
