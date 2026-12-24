@@ -73,6 +73,22 @@ nothing more.
 
 ## Result
 
-Not run yet: the build machine cannot reach Alpaca. Run
-`uv run python scripts/run_daytrade_gate.py` and commit
-`results/daytrade_*`.
+Run on 2026-12-24 at commit `dca7512` (`results/daytrade_dev.md`). Dev window,
+2 bps per fill:
+
+| Rule | Return a year | Sharpe | At no cost | Breaks even at | Verdict |
+|---|---|---|---|---|---|
+| Hold SPY | +16.4% | 1.28 | | | |
+| Noise area | -1.8% | -0.28 | +7.1% | 1.6 bps | FAIL |
+| Opening range | -4.9% | -0.67 | +5.1% | 1.0 bps | FAIL |
+| Last half hour | -10.0% | -3.73 | -0.6% | -0.1 bps | FAIL |
+
+All three fail, so the holdout stays closed. The 2 bps is probably more than
+SPY and QQQ really cost, but no cost would change the verdict: with free
+trading the best rule makes less than half of what holding SPY made. The
+control explains part of it: owning the same funds only from 9:30 to 3:55 made
++6.0% a year before costs, so most of those years' gains came overnight, when a
+day trader is out.
+
+Two days in the window were left out for missing bars (the report's count of
+six covers the whole download, to 2026). No paper run is planned for these rules.

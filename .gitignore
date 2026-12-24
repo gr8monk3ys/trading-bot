@@ -125,6 +125,7 @@ results/*
 !results/honest_backtest_2020-2024.json
 # Day trading test (ADR 0015).
 !results/daytrade_*
+!results/walk_forward_*
 !results/holdout_lock.json
 backtest_results/
 live_trading_logs/
