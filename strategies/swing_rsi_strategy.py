@@ -21,8 +21,6 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional
 
-import pandas as pd
-
 from engine.order_submission import OrderIntent
 from strategies.base_strategy import BaseStrategy
 from strategies.params import SwingRSIParams
@@ -30,13 +28,17 @@ from strategies.params import SwingRSIParams
 logger = logging.getLogger(__name__)
 
 
-def wilder_rsi(close: pd.Series, period: int) -> float:
+def wilder_rsi(close, period: int) -> float:
     """Wilder's RSI of the last value. 100 when there were no down moves."""
-    delta = close.diff().dropna()
-    if delta.empty:
+    values = [float(c) for c in close]
+    if len(values) < 2:
         return 50.0
-    up = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean().iloc[-1]
-    down = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean().iloc[-1]
+    moves = [b - a for a, b in zip(values, values[1:], strict=False)]
+    alpha = 1 / period
+    up, down = max(moves[0], 0.0), max(-moves[0], 0.0)
+    for move in moves[1:]:
+        up = (1 - alpha) * up + alpha * max(move, 0.0)
+        down = (1 - alpha) * down + alpha * max(-move, 0.0)
     if down <= 0:
         return 100.0 if up > 0 else 50.0
     return float(100 - 100 / (1 + up / down))
@@ -67,12 +69,12 @@ class SwingRSIStrategy(BaseStrategy):
             df = histories.get(symbol)
             if df is None or len(df) < self.trend_days:
                 continue
-            close = df["close"].iloc[-(self.trend_days + 60) :].astype(float)
-            last = float(close.iloc[-1])
-            if last > float(close.iloc[-self.exit_days :].mean()):
+            close = df["close"].to_numpy(dtype=float)[-(self.trend_days + 60) :]
+            last = float(close[-1])
+            if last > float(close[-self.exit_days :].mean()):
                 self.signals[symbol] = "exit"
             elif (
-                last > float(close.iloc[-self.trend_days :].mean())
+                last > float(close[-self.trend_days :].mean())
                 and wilder_rsi(close, self.rsi_period) < self.entry_rsi
             ):
                 self.signals[symbol] = "enter"

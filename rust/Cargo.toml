@@ -1,0 +1,9 @@
+[package]
+name = "backtest_core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The backtest loop for parameter sweeps, called from engine/backtest_core.py"
+
+[lib]
+crate-type = ["cdylib"]
