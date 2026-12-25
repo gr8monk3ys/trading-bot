@@ -313,7 +313,7 @@ class AlpacaAccountMixin:
             symbol = self._validate_symbol(symbol)
             # Use timeout-protected async call to prevent hanging
             position = await self._async_call_with_timeout(
-                self.trading_client.get_position,
+                self.trading_client.get_open_position,
                 symbol,
                 timeout=self.DEFAULT_API_TIMEOUT,
                 operation_name=f"get_position({symbol})",

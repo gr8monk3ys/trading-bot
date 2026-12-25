@@ -36,7 +36,7 @@ PAPER=True
 DASHBOARD_TOKEN=          # only if you run scripts/dashboard.py; it fails closed without one
 ```
 
-`PAPER` defaults to true. Live trading requires `--real` and is not recommended: no strategy here beats buy-and-hold (see the README).
+The bot only connects to a paper account; `PAPER=False` makes it refuse to start (ADR 0015).
 
 ## Run
 

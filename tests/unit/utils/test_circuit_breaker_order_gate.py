@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 import utils.circuit_breaker as circuit_breaker_module
+from engine.order_submission import OrderSubmission
 from utils.circuit_breaker import CircuitBreaker, TradingHaltedException
 
 STARTING_EQUITY = 100_000.0
@@ -118,7 +119,7 @@ class TestEnforceBeforeOrder:
         cb._halt_loss_pct = 0.025
 
         with pytest.raises(TradingHaltedException) as exc_info:
-            await cb.enforce_before_order(is_exit_order=True)
+            await cb.enforce_before_order()
 
         assert exc_info.value.reason == "rapid_drawdown"
         assert exc_info.value.loss_pct == 0.025
@@ -177,9 +178,28 @@ class TestEnforceBeforeOrder:
         assert "1.5h" in str(exc_info.value)
         broker.get_account.assert_not_awaited()
 
-        # Exits bypass event blocking and fall through to the equity check.
         await cb.enforce_before_order(is_exit_order=True)
-        broker.get_account.assert_awaited_once()
+
+    async def test_exits_are_never_halted(self, cb, broker):
+        """A halt that blocks exits traps the losing position (GLOSSARY: Halt)."""
+        broker.get_account.return_value = _account(90_000.0)  # past the daily loss limit
+        await cb.enforce_before_order(is_exit_order=True)
+        with pytest.raises(TradingHaltedException):
+            await cb.enforce_before_order()
+        await cb.enforce_before_order(is_exit_order=True)
+
+    async def test_halt_closes_positions_through_the_attached_submission(self, cb, broker):
+        broker.get_positions.return_value = [MagicMock(symbol="SPY", qty=10)]
+        broker.submit_order_advanced.return_value = MagicMock(
+            id="1", status="filled", qty=10, filled_qty=10, filled_avg_price=500, side="sell"
+        )
+        broker.enable_gateway_requirement = None
+        cb.auto_close_positions = True
+        cb.set_order_submission(OrderSubmission(broker, circuit_breaker=cb))
+        broker.get_account.return_value = _account(90_000.0)
+        with pytest.raises(TradingHaltedException):
+            await cb.enforce_before_order()
+        broker.submit_order_advanced.assert_awaited_once()
 
 
 class TestCheckBeforeOrder:

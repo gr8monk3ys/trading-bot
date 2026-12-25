@@ -31,7 +31,7 @@ def run_backtest():
     broker = AlpacaBroker(
         api_key=ALPACA_CREDS["API_KEY"],
         api_secret=ALPACA_CREDS["API_SECRET"],
-        paper=ALPACA_CREDS["PAPER"],
+        paper=True,
     )
 
     # Create momentum strategy with custom parameters

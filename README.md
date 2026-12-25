@@ -4,7 +4,7 @@ Over 2020–2024 the best validated strategy returned +17.6% (Sharpe 0.42) vs SP
 
 An Alpaca paper-trading bot in async Python, built to answer one question: can a retail RSI/MACD/ADX momentum system be tuned to beat the market? The answer is no, and most of the engineering here went into making sure the answer was measured rather than assumed.
 
-**Do not deploy real capital.** Paper only.
+**Paper only.** The bot refuses to connect to a live account ([ADR 0015](docs/adr/0015-paper-only-and-day-trading-candidates.md)).
 
 Made by [Lorenzo Scaturchio](https://lscaturchio.xyz).
 
@@ -47,6 +47,9 @@ uv run python main.py backtest --strategy MomentumStrategyBacktest --symbols SPY
 uv run python scripts/run_etf_baseline.py     # regenerates the table above
 uv run python scripts/audit_results.py        # audits the committed artifacts
 uv run python main.py live                    # paper trading
+uv run python -m scripts.run_daytrade_gate    # tests three day trading rules on Alpaca's bars (needs paper keys)
+uv run python -m scripts.run_daytrade_paper --rule noise_area --days 20   # runs one of them on the paper account
+uv run python -m scripts.hold_spy_paper --check   # holds SPY on the paper account; without --check it buys
 ```
 
 `docs/architecture.md` has the data flow; `docs/strategy_guide.md` describes the signals.

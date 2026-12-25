@@ -470,10 +470,10 @@ class CircuitBreaker:
 
         Uses a 1-second TTL cache to balance freshness with API efficiency.
         Also checks economic calendar for high-impact events (FOMC, NFP, CPI).
-        Exit orders bypass event blocking (we want to close positions, not hold them).
+        Exit orders are never halted.
 
         Args:
-            is_exit_order: True if this is an exit/close order (bypasses event blocking)
+            is_exit_order: True if this is an exit/close order (never halted)
 
         Raises:
             TradingHaltedException: If trading is halted (order MUST be rejected)
@@ -481,6 +481,12 @@ class CircuitBreaker:
         """
         if not self.broker:
             raise RuntimeError("Circuit breaker not initialized - call initialize() first")
+
+        # Exits always pass: blocking one traps the losing position, and that
+        # includes the emergency close this breaker sends itself. They also run
+        # no loss check, because a halt from inside an exit would close twice.
+        if is_exit_order:
+            return
 
         # If already halted, raise immediately with cached reason
         if self.trading_halted:
@@ -491,16 +497,14 @@ class CircuitBreaker:
             )
 
         # Check economic calendar FIRST (before hitting broker API)
-        # Exit orders bypass event blocking - we want to close positions during events
-        if not is_exit_order:
-            is_blocked, event_name, hours_until_safe = self.is_blocked_by_event()
-            if is_blocked:
-                raise TradingHaltedException(
-                    f"High-impact event '{event_name}' imminent - "
-                    f"new entries blocked for {hours_until_safe:.1f}h",
-                    reason="economic_event",
-                    event_name=event_name,
-                )
+        is_blocked, event_name, hours_until_safe = self.is_blocked_by_event()
+        if is_blocked:
+            raise TradingHaltedException(
+                f"High-impact event '{event_name}' imminent - "
+                f"new entries blocked for {hours_until_safe:.1f}h",
+                reason="economic_event",
+                event_name=event_name,
+            )
 
         # Auto-reset at start of new trading day
         current_date = datetime.now().date()
@@ -590,7 +594,7 @@ class CircuitBreaker:
         This method exists for backward compatibility but logs a warning.
 
         Args:
-            is_exit_order: True if this is an exit/close order (bypasses event blocking)
+            is_exit_order: True if this is an exit/close order (never halted)
 
         Returns:
             True if trading is halted (order should be REJECTED)

@@ -61,6 +61,8 @@ them every time, not only when one happens to trigger:
 - New candidates go through `scripts/run_candidate_gate.py --candidate <name> --window dev` first; the holdout
   window is locked (`results/holdout_lock.json`, ADR 0011). Never open it for a
   candidate that failed dev, and never tune against it.
+- Day trading rules (ADR 0015): `scripts/run_daytrade_gate.py` tests them, `scripts/run_daytrade_paper.py`
+  trades one on paper. Both call the same functions in `engine/intraday.py`.
 - Audit the committed artifacts: `uv run python scripts/audit_results.py`
   (`--all` adds the superseded runs, which are NOT TRUSTWORTHY on purpose).
 

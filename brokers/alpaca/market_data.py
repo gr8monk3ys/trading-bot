@@ -11,8 +11,9 @@ import logging
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, cast
 
+from alpaca.data.enums import Adjustment, DataFeed
 from alpaca.data.requests import StockBarsRequest, StockLatestTradeRequest
-from alpaca.data.timeframe import TimeFrame
+from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
 
 from brokers.alpaca._retry import DEBUG_MODE, retry_with_backoff
 from config import ALPACA_CREDS
@@ -110,8 +111,15 @@ class AlpacaMarketDataMixin:
             return cast(Dict[str, Optional[float]], dict.fromkeys(symbols, None))
 
     @retry_with_backoff(max_retries=3, initial_delay=1, max_delay=10)
-    async def get_bars(self, symbol, timeframe=TimeFrame.Day, limit=100, start=None, end=None):
-        """Get historical bars for a symbol."""
+    async def get_bars(
+        self, symbol, timeframe=TimeFrame.Day, limit=100, start=None, end=None, feed=None
+    ):
+        """Get historical bars for a symbol, adjusted for splits.
+
+        ``feed`` is "sip" (all exchanges) or "iex"; None lets Alpaca pick the
+        best one the account may use. The free plan serves "sip" only for
+        bars at least 15 minutes old.
+        """
         try:
             # P2 FIX: Validate symbol before API call
             symbol = self._validate_symbol(symbol)
@@ -120,8 +128,8 @@ class AlpacaMarketDataMixin:
             if isinstance(timeframe, str):
                 timeframe_map = {
                     "1Min": TimeFrame.Minute,
-                    "5Min": TimeFrame(5, "Min"),
-                    "15Min": TimeFrame(15, "Min"),
+                    "5Min": TimeFrame(5, TimeFrameUnit.Minute),
+                    "15Min": TimeFrame(15, TimeFrameUnit.Minute),
                     "1Hour": TimeFrame.Hour,
                     "1Day": TimeFrame.Day,
                     "Day": TimeFrame.Day,
@@ -138,7 +146,12 @@ class AlpacaMarketDataMixin:
                 start = (datetime.now() - timedelta(days=limit)).date()
 
             request_params = StockBarsRequest(
-                symbol_or_symbols=[symbol], timeframe=timeframe, start=start, end=end
+                symbol_or_symbols=[symbol],
+                timeframe=timeframe,
+                start=start,
+                end=end,
+                adjustment=Adjustment.SPLIT,
+                feed=DataFeed(feed) if feed else None,
             )
 
             # Use timeout-protected async call (longer timeout for data-heavy operations)

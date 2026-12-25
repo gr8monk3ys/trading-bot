@@ -71,7 +71,7 @@ class AlpacaBroker(
     Alpaca broker implementation.
 
     Direct implementation without lumibot dependency to avoid import-time crashes.
-    Provides all necessary broker functionality for live and paper trading.
+    Paper accounts only: ``paper=False`` raises (ADR 0015).
     Supports both stocks and 24/7 cryptocurrency trading.
 
     Composed from six mixins (see module docstring). The public API is
@@ -103,9 +103,11 @@ class AlpacaBroker(
             if isinstance(paper, str):
                 paper = paper.lower() == "true"
             self.paper = bool(paper)
-            logger.info(
-                f"AlpacaBroker initialized with paper={self.paper} (type: {type(self.paper)})"
-            )
+            if not self.paper:
+                raise ValueError(
+                    "Paper only: this bot does not connect to a live Alpaca account (ADR 0015)."
+                )
+            logger.info("AlpacaBroker initialized for the paper account")
 
             # Initialize position tracking
             self._filled_positions: List[Any] = []
@@ -137,8 +139,7 @@ class AlpacaBroker(
             self.trading_client = TradingClient(
                 api_key=_api_key,
                 secret_key=_api_secret,
-                paper=self.paper,
-                url_override="https://paper-api.alpaca.markets" if self.paper else None,
+                paper=True,
             )
 
             # Initialize the data client for stocks
