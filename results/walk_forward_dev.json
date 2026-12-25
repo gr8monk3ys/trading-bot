@@ -1,0 +1,1048 @@
+{
+  "generated_at": "2026-12-25T17:36:30.987913+00:00",
+  "commit": "4f5f411aee197d29a28ee1da1fe486daf64431e0",
+  "data_source": "yfinance",
+  "trade_years": [
+    2011,
+    2019
+  ],
+  "cost_bps": [
+    10.0,
+    2.0
+  ],
+  "entries": {
+    "swing_index": {
+      "settings": 48,
+      "by_cost": {
+        "10": {
+          "strategy": {
+            "total_return": 0.19978160142039192,
+            "annual_return": 0.020480385420371894,
+            "sharpe": 0.44379686947860303,
+            "max_drawdown": -0.0574954667662988
+          },
+          "spy_same_exposure": {
+            "total_return": 0.15748632463028578,
+            "annual_return": 0.016412008679815848,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.025234446649989972
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.12172679902238324,
+          "alpha_annual": -0.0013585593169417951,
+          "alpha_t": -0.09712169560450463,
+          "round_trips": 194,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.18837230773886282,
+              "spy_same_exposure": 0.08047641829840169
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.009600773770332749,
+              "spy_same_exposure": 0.07127402785260539
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": true,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2012": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2013": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2014": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2015": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2016": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2017": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2018": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2019": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            }
+          }
+        },
+        "2": {
+          "strategy": {
+            "total_return": 0.29638701532716016,
+            "annual_return": 0.029314772198931527,
+            "sharpe": 0.6239964414435677,
+            "max_drawdown": -0.04997114993050722
+          },
+          "spy_same_exposure": {
+            "total_return": 0.1574418844494634,
+            "annual_return": 0.016407664965404578,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.025227822680629397
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.12169454157922441,
+          "alpha_annual": 0.0073008909498211766,
+          "alpha_t": 0.5237316656477866,
+          "round_trips": 194,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.2499647813946433,
+              "spy_same_exposure": 0.08045447136284878
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.03713883352835179,
+              "spy_same_exposure": 0.0712546573012951
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": true,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2012": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2013": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2014": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2015": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2016": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2017": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2018": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2019": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            }
+          }
+        }
+      },
+      "hindsight": {
+        "total_return": 0.022506944323463562,
+        "annual_return": 0.002480485153781631,
+        "sharpe": 0.3397680737613907,
+        "max_drawdown": -0.004235189026336683,
+        "alpha_t": 0.8302363920671526,
+        "setting": {
+          "rsi_period": 4,
+          "entry_rsi": 5,
+          "trend_sma_days": 200,
+          "exit_sma_days": 5
+        }
+      }
+    },
+    "swing_wide": {
+      "settings": 48,
+      "by_cost": {
+        "10": {
+          "strategy": {
+            "total_return": 0.032846820756449846,
+            "annual_return": 0.0036038108166482896,
+            "sharpe": 0.16540864142565787,
+            "max_drawdown": -0.05486156568496925
+          },
+          "spy_same_exposure": {
+            "total_return": 0.10453096605849477,
+            "annual_return": 0.011127728202905418,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.017154929422441012
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.08250127682419219,
+          "alpha_annual": -0.005801910298383417,
+          "alpha_t": -0.8248574739235583,
+          "round_trips": 398,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.04679306160229335,
+              "spy_same_exposure": 0.05403310915474924
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": -0.013322825071553246,
+              "spy_same_exposure": 0.047909175210103294
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2012": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2013": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2014": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2015": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2016": {
+              "rsi_period": 2,
+              "entry_rsi": 5,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2017": {
+              "rsi_period": 2,
+              "entry_rsi": 10,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2018": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            },
+            "2019": {
+              "rsi_period": 4,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            }
+          }
+        },
+        "2": {
+          "strategy": {
+            "total_return": 0.08775110989777746,
+            "annual_return": 0.009406293861698556,
+            "sharpe": 0.39322482475000825,
+            "max_drawdown": -0.04115012122422079
+          },
+          "spy_same_exposure": {
+            "total_return": 0.11803878342586849,
+            "annual_return": 0.012496682943476056,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.01925211472169741
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.09265994918642242,
+          "alpha_annual": -0.00016799803150446653,
+          "alpha_t": -0.022575202653349304,
+          "round_trips": 492,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.09010344863387387,
+              "spy_same_exposure": 0.06083456132114473
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": -0.0021579041319821357,
+              "spy_same_exposure": 0.05392379188087815
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2012": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2013": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2014": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2015": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2016": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2017": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2018": {
+              "rsi_period": 3,
+              "entry_rsi": 20,
+              "trend_sma_days": 100,
+              "exit_sma_days": 5
+            },
+            "2019": {
+              "rsi_period": 2,
+              "entry_rsi": 10,
+              "trend_sma_days": 100,
+              "exit_sma_days": 10
+            }
+          }
+        }
+      },
+      "hindsight": {
+        "total_return": 0.0008611742683410917,
+        "annual_return": 9.581842641148697e-05,
+        "sharpe": 0.44604412341027494,
+        "max_drawdown": -9.98820030212455e-05,
+        "alpha_t": 1.3569044266197483,
+        "setting": {
+          "rsi_period": 4,
+          "entry_rsi": 5,
+          "trend_sma_days": 100,
+          "exit_sma_days": 10
+        }
+      }
+    },
+    "momentum": {
+      "settings": 24,
+      "by_cost": {
+        "10": {
+          "strategy": {
+            "total_return": 0.09365716573053029,
+            "annual_return": 0.010014866834204605,
+            "sharpe": 0.1465877134629758,
+            "max_drawdown": -0.33134580332685637
+          },
+          "spy_same_exposure": {
+            "total_return": 1.6445933998266686,
+            "annual_return": 0.11432450400868599,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.16788893281861317
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.8579768772212539,
+          "alpha_annual": -0.042896177484152476,
+          "alpha_t": -1.465316850759951,
+          "round_trips": 15,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.4941811716196409,
+              "spy_same_exposure": 0.6711144727925296
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": -0.26805585125594766,
+              "spy_same_exposure": 0.5825327605519435
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2012": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2013": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2014": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2015": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2016": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2017": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2018": {
+              "slow_ma_period": 200,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2019": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            }
+          }
+        },
+        "2": {
+          "strategy": {
+            "total_return": 0.10592786795303777,
+            "annual_return": 0.01126998538968249,
+            "sharpe": 0.15821237042428168,
+            "max_drawdown": -0.32689694903294964
+          },
+          "spy_same_exposure": {
+            "total_return": 1.6428738326939567,
+            "annual_return": 0.11424383224799639,
+            "sharpe": 0.9440089275359916,
+            "max_drawdown": -0.1677763934736498
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.8573598957554313,
+          "alpha_annual": -0.04169633312343103,
+          "alpha_t": -1.4270882554221886,
+          "round_trips": 15,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.4987055654218673,
+              "spy_same_exposure": 0.6705424571542524
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": -0.26207796016175433,
+              "spy_same_exposure": 0.5820452939556291
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2012": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2013": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2014": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2015": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2016": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2017": {
+              "slow_ma_period": 50,
+              "adx_threshold": 15,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2018": {
+              "slow_ma_period": 200,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            },
+            "2019": {
+              "slow_ma_period": 100,
+              "adx_threshold": 25,
+              "rsi_period": 7,
+              "volume_factor": 1.2,
+              "position_size_pct": 0.25
+            }
+          }
+        }
+      },
+      "hindsight": {
+        "total_return": 0.6681270823183074,
+        "annual_return": 0.058609413552334066,
+        "sharpe": 0.7335497744865896,
+        "max_drawdown": -0.15231613843469594,
+        "alpha_t": 0.8661690996448153,
+        "setting": {
+          "slow_ma_period": 200,
+          "adx_threshold": 25,
+          "rsi_period": 7,
+          "volume_factor": 1.2,
+          "position_size_pct": 0.25
+        }
+      }
+    },
+    "trend": {
+      "settings": 7,
+      "by_cost": {
+        "10": {
+          "strategy": {
+            "total_return": 0.29545781053509557,
+            "annual_return": 0.02923262600390575,
+            "sharpe": 0.4810052980026352,
+            "max_drawdown": -0.10179386050402917
+          },
+          "spy_same_exposure": {
+            "total_return": 1.0629465173036934,
+            "annual_return": 0.08393900538319188,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.12495594477380001
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.6270416201670019,
+          "alpha_annual": -0.005986830577306288,
+          "alpha_t": -0.35149936660835335,
+          "round_trips": 111,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.14800912370427155,
+              "spy_same_exposure": 0.46614777483911696
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.1284386019120176,
+              "spy_same_exposure": 0.4070522444642808
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "lookback_days": 63
+            },
+            "2012": {
+              "lookback_days": 63
+            },
+            "2013": {
+              "lookback_days": 63
+            },
+            "2014": {
+              "lookback_days": 63
+            },
+            "2015": {
+              "lookback_days": 126
+            },
+            "2016": {
+              "lookback_days": 252
+            },
+            "2017": {
+              "lookback_days": 126
+            },
+            "2018": {
+              "lookback_days": 126
+            },
+            "2019": {
+              "lookback_days": 126
+            }
+          }
+        },
+        "2": {
+          "strategy": {
+            "total_return": 0.42125204815403205,
+            "annual_return": 0.03990442620019086,
+            "sharpe": 0.6385003417080932,
+            "max_drawdown": -0.09596474447320325
+          },
+          "spy_same_exposure": {
+            "total_return": 1.1023209409649097,
+            "annual_return": 0.08622250144598276,
+            "sharpe": 0.9440089275359914,
+            "max_drawdown": -0.1282214372475834
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.6443027836268352,
+          "alpha_annual": 0.004413770906524886,
+          "alpha_t": 0.2566190612399053,
+          "round_trips": 113,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.16021977448695912,
+              "spy_same_exposure": 0.4808358344833119
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.22498519625947377,
+              "spy_same_exposure": 0.41968535067120016
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "lookback_days": 63
+            },
+            "2012": {
+              "lookback_days": 63
+            },
+            "2013": {
+              "lookback_days": 63
+            },
+            "2014": {
+              "lookback_days": 63
+            },
+            "2015": {
+              "lookback_days": 126
+            },
+            "2016": {
+              "lookback_days": 126
+            },
+            "2017": {
+              "lookback_days": 126
+            },
+            "2018": {
+              "lookback_days": 126
+            },
+            "2019": {
+              "lookback_days": 126
+            }
+          }
+        }
+      },
+      "hindsight": {
+        "total_return": 0.5174973038351511,
+        "annual_return": 0.04751652402271134,
+        "sharpe": 0.7180978414942253,
+        "max_drawdown": -0.08268139747380099,
+        "alpha_t": 0.2757248502113912,
+        "setting": {
+          "lookback_days": 126
+        }
+      }
+    },
+    "volmanaged": {
+      "settings": 24,
+      "by_cost": {
+        "10": {
+          "strategy": {
+            "total_return": 1.219510784942608,
+            "annual_return": 0.09280079530096463,
+            "sharpe": 0.7271080963282989,
+            "max_drawdown": -0.1958125196581404
+          },
+          "spy_same_exposure": {
+            "total_return": 1.772843438636312,
+            "annual_return": 0.12021369577298158,
+            "sharpe": 0.9440089275359915,
+            "max_drawdown": -0.17608451788845592
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.9030787779706763,
+          "alpha_annual": -0.01939829045952407,
+          "alpha_t": -1.1203901659756998,
+          "round_trips": 51,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.5136843100114199,
+              "spy_same_exposure": 0.7132840828161808
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.4662970146832426,
+              "spy_same_exposure": 0.6184376347432696
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.15,
+              "rebalance_band": 0.25
+            },
+            "2012": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.3,
+              "rebalance_band": 0.1
+            },
+            "2013": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.3,
+              "rebalance_band": 0.1
+            },
+            "2014": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.2,
+              "rebalance_band": 0.25
+            },
+            "2015": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2016": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2017": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2018": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.1,
+              "rebalance_band": 0.1
+            },
+            "2019": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            }
+          }
+        },
+        "2": {
+          "strategy": {
+            "total_return": 0.978501505021709,
+            "annual_return": 0.07890806272213435,
+            "sharpe": 0.6457641099763343,
+            "max_drawdown": -0.19516632807296064
+          },
+          "spy_same_exposure": {
+            "total_return": 1.6524301439050082,
+            "annual_return": 0.11469156766999444,
+            "sharpe": 0.9440089275359915,
+            "max_drawdown": -0.168400902759258
+          },
+          "spy_buy_hold": {
+            "total_return": 2.0659635587465,
+            "annual_return": 0.1328137619847587,
+            "sharpe": 0.9440089275359913,
+            "max_drawdown": -0.19348929824410133
+          },
+          "avg_gross_exposure": 0.8607844790236813,
+          "alpha_annual": -0.02913795647858019,
+          "alpha_t": -1.696334196770539,
+          "round_trips": 74,
+          "halves": [
+            {
+              "from": "2011-01-03",
+              "to": "2015-07-02",
+              "strategy": 0.46397815345295657,
+              "spy_same_exposure": 0.6737191098083863
+            },
+            {
+              "from": "2015-07-06",
+              "to": "2019-12-31",
+              "strategy": 0.35145562135281017,
+              "spy_same_exposure": 0.584752261213447
+            }
+          ],
+          "checks": {
+            "beats_spy_same_exposure": false,
+            "beats_in_both_halves": false,
+            "alpha_t_at_least_2.33": false
+          },
+          "verdict": "FAIL",
+          "picks": {
+            "2011": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.15,
+              "rebalance_band": 0.25
+            },
+            "2012": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.3,
+              "rebalance_band": 0.1
+            },
+            "2013": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.3,
+              "rebalance_band": 0.1
+            },
+            "2014": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.1,
+              "rebalance_band": 0.1
+            },
+            "2015": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2016": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2017": {
+              "vol_lookback_days": 11,
+              "target_vol": 0.2,
+              "rebalance_band": 0.1
+            },
+            "2018": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.1,
+              "rebalance_band": 0.1
+            },
+            "2019": {
+              "vol_lookback_days": 21,
+              "target_vol": 0.1,
+              "rebalance_band": 0.1
+            }
+          }
+        }
+      },
+      "hindsight": {
+        "total_return": 0.6875338182563158,
+        "annual_return": 0.05997320742386858,
+        "sharpe": 0.6238474845491278,
+        "max_drawdown": -0.1396995207238586,
+        "alpha_t": -1.6931195050541532,
+        "setting": {
+          "vol_lookback_days": 21,
+          "target_vol": 0.1,
+          "rebalance_band": 0.1
+        }
+      }
+    }
+  }
+}
