@@ -11,6 +11,7 @@ audit found the previous README documented 28 scripts that no longer existed.
 | `run_daytrade_gate.py` | Tests the three day trading rules of ADR 0015 on Alpaca's 5-minute bars since 2016. Reads prices only. Produces `results/daytrade_{dev,holdout}.{md,json,png}`. |
 | `run_walk_forward.py` | Sweeps 151 settings of the slower strategies on 2008-2019 and judges them by picking each year's setting from earlier years (ADR 0016). No keys, no orders. Produces `results/walk_forward_dev.{md,json,png}`. |
 | `run_daytrade_paper.py` | Trades one of those rules on the paper account, one or more sessions; `--report` prints the results so far. |
+| `hold_spy_paper.py` | Buys and holds SPY on the paper account with its cash, the benchmark no strategy here has beaten. `--check` shows the account and orders nothing. |
 | `paper_smoke_test.py` | End-to-end proof of the live order path against the Alpaca paper API: submits a 1-share unfillable limit order through the gateway + circuit breaker, verifies the audit log, cancels. Run after any change to the order path. |
 | `check_positions.py` | One-shot paper-account status query. |
 | `dashboard.py` | Terminal monitoring dashboard. |

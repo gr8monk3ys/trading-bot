@@ -65,6 +65,22 @@ On made-up prices, at full size:
 
 ## Result
 
-Not run yet: the build machine cannot reach Yahoo Finance. Run
-`uv run python -m scripts.run_walk_forward` and commit
-`results/walk_forward_dev.*`.
+Run on 2026-12-25 at commit `4f5f411` (`results/walk_forward_dev.md`). Traded
+years 2011-2019, 10 bps per fill:
+
+| Entry | Return a year | Total | SPY at same exposure | Alpha t | Verdict |
+|---|---|---|---|---|---|
+| Hold SPY | +13.3% | +206.6% | | | |
+| Volatility-managed | +9.3% | +122.0% | +177.3% | -1.12 | FAIL |
+| Trend | +2.9% | +29.5% | +106.3% | -0.35 | FAIL |
+| Swing, 4 index funds | +2.0% | +20.0% | +15.7% | -0.10 | FAIL |
+| Momentum | +1.0% | +9.4% | +164.5% | -1.47 | FAIL |
+| Swing, 10 mixed funds | +0.4% | +3.3% | +10.5% | -0.82 | FAIL |
+
+All five fail, at 2 bps as well, so cost is not the reason. None had an alpha
+above zero at 10 bps. Swing on four funds beat SPY at the same 12% exposure
+over the whole window, but only because of its first half (+18.8% against
++8.0%, then +1.0% against +7.1%), the fade ADR 0013 described.
+
+By decision 5, work on these strategies stops and the holdout stays closed.
+`scripts/hold_spy_paper.py` puts the paper account into the benchmark instead.

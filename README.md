@@ -49,6 +49,7 @@ uv run python scripts/audit_results.py        # audits the committed artifacts
 uv run python main.py live                    # paper trading
 uv run python -m scripts.run_daytrade_gate    # tests three day trading rules on Alpaca's bars (needs paper keys)
 uv run python -m scripts.run_daytrade_paper --rule noise_area --days 20   # runs one of them on the paper account
+uv run python -m scripts.hold_spy_paper --check   # holds SPY on the paper account; without --check it buys
 ```
 
 `docs/architecture.md` has the data flow; `docs/strategy_guide.md` describes the signals.
