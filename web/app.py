@@ -3,7 +3,7 @@ FastAPI Web Dashboard for Trading Bot
 
 Provides real-time visibility into trading activity via:
 - JSON API endpoints for account, positions, trades, and performance data
-- HTML dashboard with auto-refreshing charts and tables
+- HTML dashboard (web/templates, web/static) that refreshes itself from that API
 
 Usage:
     uvicorn web.app:app --host 0.0.0.0 --port 8000
@@ -19,6 +19,7 @@ from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,7 @@ _history = None
 _start_time: float = 0.0
 _paper_mode: bool = True
 
+STATIC_DIR = Path(__file__).parent / "static"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
@@ -100,6 +102,9 @@ app = FastAPI(
     version=BOT_VERSION,
     lifespan=lifespan,
 )
+
+# Behind the token like every other route: the browser sends its cookie with these too.
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # NOTE: no CORS middleware on purpose. The dashboard is a same-origin app
 # (HTML + /api consumed by its own page); allow_origins=["*"] with

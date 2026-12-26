@@ -1,0 +1,80 @@
+/* A brokerage wall: one big figure, a paper ticker tape, and the ledger behind it.
+   Blue is up and vermilion is down, always with a sign, so colour never carries it alone. */
+@font-face{font-family:Chivo;font-weight:100 900;src:url(fonts/Chivo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Chivo Mono";font-weight:100 900;src:url(fonts/ChivoMono.woff2) format("woff2");font-display:swap}
+:root{
+  color-scheme:light dark;
+  --page:#dfe3e8;--ink:#14181e;--soft:#4a5360;--rule:#b9c0c9;--grid:#ccd2d9;
+  --up:#0f4fba;--down:#ad2f08;--paper:#fffefa;--tape-ink:#17181a;--tape-edge:#c9ced5;--stamp:#14181e;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#101318;--ink:#f1f3f6;--soft:#a7b0bc;--rule:#343b46;--grid:#232932;
+  --up:#86b6ff;--down:#ff9470;--paper:#ece9df;--tape-edge:#090b0e;--stamp:#f1f3f6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 Chivo,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+h2{font-size:1.35rem;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.soft,small{color:var(--soft)}
+small{display:block;font-size:.875rem;line-height:1.4}
+.up{color:var(--up)}.down{color:var(--down)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--up);outline-offset:3px}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding-block:22px}
+.mode{border:2px solid var(--stamp);padding:3px 10px;font-weight:700}
+.mode.live{background:var(--down);border-color:var(--down);color:var(--page)}
+.hero{padding-block:clamp(28px,6vw,64px) clamp(30px,5vw,52px)}
+h1{font-weight:800;font-size:clamp(2.9rem,12.2vw,9rem);line-height:.95;letter-spacing:-.055em;margin-left:-.04em}
+.today{font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:600;margin-top:18px}
+
+/* The tape: symbols ride the top line, figures the bottom one, as a stock ticker printed them. */
+.tape{background:var(--paper);color:var(--tape-ink);overflow-x:auto;scrollbar-width:thin;
+  scrollbar-color:#8b8f96 transparent;font-family:"Chivo Mono",monospace;
+  --hole:radial-gradient(circle at 9px 7px,var(--page) 0 2.6px,transparent 3.1px);
+  background-image:var(--hole),var(--hole);background-size:18px 14px;background-repeat:repeat-x;
+  background-position:0 0,0 100%;background-attachment:local;padding:22px 0;
+  box-shadow:0 1px 0 var(--tape-edge),0 -1px 0 var(--tape-edge)}
+.tape ul{display:flex;width:max-content;list-style:none;padding-inline:max(18px,calc((100vw - 1080px)/2));
+  animation:print .9s cubic-bezier(.2,.8,.2,1)}
+.tape li{display:grid;padding-right:2.4ch;line-height:1.25;white-space:nowrap}
+.tape b{font-size:1.45rem;font-weight:700}
+.tape span{font-size:1.1rem;padding-left:4ch}
+.tape .up{color:#0f4fba}.tape .down{color:#ad2f08}
+@keyframes print{from{transform:translateX(60vw)}}
+@media (prefers-reduced-motion:reduce){.tape ul{animation:none}}
+
+main>section:not(.tape,.hero),.two{margin-top:clamp(48px,7vw,80px)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.ranges{display:flex}
+.ranges button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:3px solid var(--rule);
+  padding:8px 14px;min-height:44px;cursor:pointer}
+.ranges button:hover{border-color:var(--ink)}
+.ranges [aria-pressed=true]{border-color:var(--ink);font-weight:700}
+#readout{min-height:3em;margin-top:4px;max-width:70ch}
+#readout b{color:var(--ink)}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+svg text{fill:var(--soft);font:400 13px Chivo,sans-serif}
+svg .end{fill:var(--ink);font-weight:700;font-size:15px}
+.grid{stroke:var(--grid)}.zero{stroke:var(--soft)}
+.line{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.dot{fill:var(--ink);stroke:var(--page);stroke-width:2}
+.bar.up{fill:var(--up)}.bar.down{fill:var(--down)}
+.cross{stroke:var(--ink);visibility:hidden}
+.empty{padding:22px 0;color:var(--soft);max-width:56ch}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(48px,6vw,72px)}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td{border-top:1px solid var(--rule);padding:11px 0 11px 14px;text-align:right;vertical-align:top}
+td:first-child{text-align:left;padding-left:0}
+tr:first-child td{border-top:2px solid var(--ink)}
+td b{font-weight:700}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 clamp(32px,5vw,56px);
+  margin-top:12px;border-top:2px solid var(--ink)}
+dl>div{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:13px 0;border-bottom:1px solid var(--rule)}
+dt{font-weight:600}
+dd{font-weight:700;text-align:right}
+dl small{grid-column:1/-1;font-weight:400}
+footer{margin-top:64px;padding-bottom:40px}
