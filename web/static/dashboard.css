@@ -41,6 +41,7 @@ h1{font-weight:800;font-size:clamp(2.9rem,12.2vw,9rem);line-height:.95;letter-sp
   animation:print .9s cubic-bezier(.2,.8,.2,1)}
 .tape li{display:grid;padding-right:2.4ch;line-height:1.25;white-space:nowrap}
 .tape b{font-size:1.45rem;font-weight:700}
+.tape i{font-style:normal}
 .tape span{font-size:1.1rem;padding-left:4ch}
 .tape .up{color:#0f4fba}.tape .down{color:#ad2f08}
 @keyframes print{from{transform:translateX(60vw)}}
@@ -76,5 +77,6 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr
 dl>div{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:13px 0;border-bottom:1px solid var(--rule)}
 dt{font-weight:600}
 dd{font-weight:700;text-align:right}
-dl small{grid-column:1/-1;font-weight:400}
+dd.note{grid-column:1/-1;font-weight:400;font-size:.875rem;text-align:left;color:var(--soft)}
+#record .empty{border-top:2px solid var(--ink);margin-top:12px}
 footer{margin-top:64px;padding-bottom:40px}

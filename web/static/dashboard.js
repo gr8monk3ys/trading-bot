@@ -78,8 +78,12 @@ function showTrades(trades) {
 }
 
 function showRecord(p) {
-  const line = (name, value, note, cls) => el("div", "", el("dt", "", name), el("dd", cls || "", value), el("small", "", note));
-  const lines = p.total_trades ? [
+  const line = (name, value, note, cls) => el("div", "", el("dt", "", name), el("dd", cls || "", value), el("dd", "note", note));
+  if (!p.total_trades) {
+    $("record").replaceChildren(el("p", "empty", "The record starts with the first closed trade."));
+    return;
+  }
+  const lines = [
     line("Closed trades", p.total_trades.toLocaleString("en-US"), `${p.winning_trades} of them made money`),
     line("Win rate", `${p.win_rate.toFixed(1)}%`, "Share of closed trades that made money"),
     line("Total profit", signed(p.total_pnl), "Every closed trade added up", tone(p.total_pnl)),
@@ -88,8 +92,8 @@ function showRecord(p) {
     p.profit_factor != null && line("Profit factor", p.profit_factor.toFixed(2), "Dollars won for each dollar lost"),
     p.max_drawdown != null && line("Deepest drop", signed(p.max_drawdown), "Fall from the best point, last 90 days", tone(p.max_drawdown)),
     p.sharpe_ratio != null && line("Sharpe ratio", p.sharpe_ratio.toFixed(2), "Return for the swings taken, last 90 days"),
-  ].filter(Boolean) : [el("p", "empty", "The record starts with the first closed trade.")];
-  $("record").replaceChildren(...lines);
+  ].filter(Boolean);
+  $("record").replaceChildren(el("dl", "", ...lines));
 }
 
 // ---- Profit chart: the running total as a line, each day's result as a bar under it ----
