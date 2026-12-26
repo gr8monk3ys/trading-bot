@@ -29,7 +29,7 @@ for (const spec of pages) {
     }
     console.log(`PAGE ${name} ${mode} ${size}: over=${over.wide} ${over.who.join(',')} h=${over.h} fonts=${over.fonts.join('/')} errors=${errs.length ? errs.join(' ; ') : 0}`)
     if (over.wide > 0 || errs.length) bad++
-    const maxH = size === 'desktop' ? 2600 : 2400
+    const maxH = Number(process.env.MAXH) || (size === 'desktop' ? 2600 : 2400)
     await p.screenshot({ path: `${out}/${name}-${mode}-${size}.jpg`, type: 'jpeg', quality: 62, fullPage: true, clip: { x: 0, y: 0, width: w, height: Math.min(over.h, maxH) } })
     if (process.env.DUMP && mode === modes[0] && size === 'desktop') console.log('DOM-BEGIN ' + name + '\n' + (await p.evaluate(() => document.body.innerHTML)) + '\nDOM-END')
     await ctx.close()
